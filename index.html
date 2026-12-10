@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -403,7 +402,8 @@
     }
     .ctaste-booking-table thead th {
       font-weight: 700;
-      padding: 6px 3px;
+      padding: 6px 2px;
+      white-space: nowrap;
     }
     .ctaste-booking-table tbody tr.deposit-row td {
       font-weight: 700;
@@ -751,17 +751,20 @@
     const ADMIN_PIN = "1234"; // Đổi mã PIN bí mật của riêng bạn ở đây
 
     const FIREBASE_CONFIG = {
-      	apiKey: "AIzaSyAnk_feQvbGqH2FTC63_XfRb22whvn8MmA",
-  	authDomain: "ctaste-booking.firebaseapp.com",
-  	projectId: "ctaste-booking",
-  	storageBucket: "ctaste-booking.firebasestorage.app",
- 	 messagingSenderId: "665136289327",
- 	 appId: "1:665136289327:web:fbbfe7e1be8ad5567b18da",
- 	measurementId: "G-27R7QFQ4ZT"
+	apiKey: "AIzaSyAnk_feQvbGqH2FTC63_XfRb22whvn8MmA",
+      	authDomain: "ctaste-booking.firebaseapp.com",
+      	databaseURL: "https://ctaste-booking-default-rtdb.asia-southeast1.firebasedatabase.app",
+      	projectId: "ctaste-booking",
+      	storageBucket: "ctaste-booking.firebasestorage.app",
+     	messagingSenderId: "665136289327",
+     	appId: "1:665136289327:web:fbbfe7e1be8ad5567b18da",
+      	measurementId: "G-27R7QFQ4ZT"
     };
     // =========================================================================
 
-    const COL_PCTS = [0.05, 0.13, 0.05, 0.07, 0.075, 0.10, 0.095, 0.43];
+    // 8 cột đều nằm gọn trên 1 dòng: STT | NAME | PAX | SĐT | TIME | TABLE | ORDER | NOTED
+    const COL_PCTS = [0.06, 0.12, 0.06, 0.07, 0.075, 0.10, 0.095, 0.42];
+    const TABLE_HEADERS = ["STT", "NAME", "PAX", "SĐT", "TIME", "TABLE", "ORDER", "NOTED"];
     const DECOR_COL_PCTS = [0.12, 0.07, 0.18, 0.63];
     const KITCHEN_COL_PCTS = [0.22, 0.78];
 
@@ -883,7 +886,7 @@
         el.syncPill.className = "sync-pill offline";
         el.syncPill.textContent = "⚠️ Chế độ Offline (Chưa gắn Firebase)";
         if (!state.isAdmin) {
-          state.isAdmin = true; // Nếu chưa gắn Firebase thì mặc định mở cho dùng cục bộ
+          state.isAdmin = true;
           applyAdminUI();
         }
         return;
@@ -896,7 +899,6 @@
         el.syncPill.className = "sync-pill online";
         el.syncPill.textContent = "🟢 Đang kết nối Realtime...";
 
-        // Lắng nghe dữ liệu thay đổi theo thời gian thực từ máy Chủ
         state.dbRef.on("value", (snapshot) => {
           const data = snapshot.val();
           if (!data) {
@@ -973,7 +975,6 @@
         state.lastLabelInfo = data.lastLabelInfo || "";
         state.uncheckedIds = Array.isArray(data.uncheckedIds) ? data.uncheckedIds : [];
 
-        // Khôi phục mảng (Firebase bỏ qua mảng rỗng nên cần bảo đảm tableEntries luôn là Array)
         state.rawBookings = (Array.isArray(data.rawBookings) ? data.rawBookings : []).map(b => ({
           ...b,
           tableEntries: Array.isArray(b.tableEntries) ? b.tableEntries : []
@@ -1940,9 +1941,8 @@
           const curPadSum = curPad * 2 + 16;
           const lineH = Math.round(fPt * 27);
           const topTitleH = (isFirstPage && topTitle) ? (fPt * 24 + 140) : 0;
-          const nameHeaderW = usableW * COL_PCTS[1] - 100;
-          const headerLines = Math.max(2, estimateWordWrapLines("TÊN KHÁCH HÀNG", nameHeaderW, fPt, true));
-          const headerH = headerLines * lineH + 140;
+          // Tất cả 8 tiêu đề đều nằm gọn trên 1 dòng
+          const headerH = lineH + 140;
           const availForRows = Math.max(1000, targetPageH - topTitleH - headerH);
 
           const naturalHeights = items.map(b => getRowHeightEstimate(b, usableW, fPt, curPadSum, tableCounts));
@@ -2012,9 +2012,7 @@
       const calcCap = (isFirst) => {
         const lineH = Math.round(baseFontPt * 27);
         const topTitleH = (isFirst && topTitle) ? (baseFontPt * 24 + 140) : 0;
-        const nameHeaderW = usableW * COL_PCTS[1] - 100;
-        const headerLines = Math.max(2, estimateWordWrapLines("TÊN KHÁCH HÀNG", nameHeaderW, baseFontPt, true));
-        return Math.max(1000, targetPageH - topTitleH - (headerLines * lineH + 140));
+        return Math.max(1000, targetPageH - topTitleH - (lineH + 140));
       };
 
       let curCap = calcCap(true);
@@ -2169,6 +2167,7 @@
         }).join("") : `<tr><td colspan="8" style="color:#64748b; padding:24px;">Chưa có dữ liệu booking. Hãy đợi máy Chủ nạp dữ liệu (hoặc bấm "Chế độ Xem" để mở khóa Chủ).</td></tr>`;
 
         const colgroupHtml = `<colgroup>${COL_PCTS.map(p => `<col style="width:${(p * 100).toFixed(1)}%;">`).join("")}</colgroup>`;
+        const theadHtml = `<tr>${TABLE_HEADERS.map(h => `<th>${h}</th>`).join("")}</tr>`;
 
         let decorHtml = "";
         if (pg.showDecorBox && decorItems.length) {
@@ -2234,18 +2233,7 @@
             ${isFirst && topTitle ? `<div class="doc-top-title">${escapeHtml(topTitle)}</div>` : ""}
             <table class="ctaste-table ctaste-booking-table">
               ${colgroupHtml}
-              <thead>
-                <tr>
-                  <th>STT</th>
-                  <th>TÊN KHÁCH HÀNG</th>
-                  <th>PAX</th>
-                  <th>SĐT</th>
-                  <th>TIME</th>
-                  <th>TABLE</th>
-                  <th>ORDER</th>
-                  <th>NOTED</th>
-                </tr>
-              </thead>
+              <thead>${theadHtml}</thead>
               <tbody>${bookingRowsHtml}</tbody>
             </table>
             ${decorHtml}
@@ -2352,14 +2340,13 @@
         const colWidths = COL_PCTS.map(p => Math.floor(usableW * p));
         colWidths[colWidths.length - 1] += usableW - colWidths.reduce((a, b) => a + b, 0);
 
-        const headers = ["STT", "TÊN KHÁCH HÀNG", "PAX", "SĐT", "TIME", "TABLE", "ORDER", "NOTED"];
-        const headerMargins = { top: 75, bottom: 75, left: 35, right: 35 };
+        const headerMargins = { top: 75, bottom: 75, left: 20, right: 20 };
         const dataMargins = { top: pg.cellPadDxa, bottom: pg.cellPadDxa, left: 45, right: 45 };
 
         const headerRow = new docx.TableRow({
           tableHeader: true,
           cantSplit: true,
-          children: headers.map((h, i) => new docx.TableCell({
+          children: TABLE_HEADERS.map((h, i) => new docx.TableCell({
             width: { size: colWidths[i], type: docx.WidthType.DXA },
             margins: headerMargins,
             verticalAlign: docx.VerticalAlign.CENTER,
@@ -2569,4 +2556,3 @@
   </script>
 </body>
 </html>
-```
