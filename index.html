@@ -72,7 +72,7 @@
     .sync-pill.online { background: #dcfce7; color: #166534; }
     .sync-pill.offline { background: #fef3c7; color: #92400e; }
 
-    /* REVENUE BANNER (CHỈ HIỆN Ở CHẾ ĐỘ CHỦ) */
+    /* REVENUE BANNER */
     .revenue-banner {
       max-width: 1560px;
       margin: 14px auto 0;
@@ -147,8 +147,6 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-admin { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-    .btn-admin.is-admin { background: #dcfce7; border-color: #16a34a; color: #166534; }
     .btn-sm { padding: 4px 9px; font-size: 12px; }
     .btn-preset { flex: 1; justify-content: center; padding: 7px 8px; font-size: 12px; }
     .btn-preset.active {
@@ -492,18 +490,18 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <button type="button" class="btn btn-admin" id="btnToggleAdmin">🔒 Chế độ Xem (Nhân viên)</button>
+      <button type="button" class="btn" id="btnTogglePanel">👁️ Thu gọn công cụ</button>
       <button type="button" class="btn" id="btnSample">✨ Dữ liệu mẫu</button>
       <button type="button" class="btn" id="btnPrint" disabled>🖨️ In trực tiếp</button>
       <button type="button" class="btn btn-primary" id="btnDownload" disabled>📥 Tải file Word (.docx)</button>
     </div>
   </header>
 
-  <!-- THANH DỰ KIẾN DOANH THU (CHỈ HIỆN Ở CHẾ ĐỘ CHỦ) -->
-  <section class="revenue-banner" id="revenueBanner" style="display:none;">
+  <!-- THANH DỰ KIẾN DOANH THU (KHÔNG IN VÀO A4) -->
+  <section class="revenue-banner" id="revenueBanner">
     <div class="revenue-card">
       <div class="rev-main">
-        <div class="rev-label">💰 Doanh thu dự kiến trong ngày (Chỉ hiện trên máy Chủ — không in vào A4)</div>
+        <div class="rev-label">💰 Doanh thu dự kiến trong ngày (Tham khảo trên web — không in vào A4)</div>
         <div class="rev-value-row">
           <div class="rev-amount" id="revTotalText">0 đ</div>
           <div class="rev-range" id="revRangeText">Chưa có dữ liệu khách</div>
@@ -523,9 +521,9 @@
     </div>
   </section>
 
-  <main class="layout viewer-only" id="mainLayout">
-    <!-- CỘT TRÁI (CHỈ HIỆN KHI Ở CHẾ ĐỘ CHỦ) -->
-    <aside class="sidebar" id="adminSidebar" style="display:none;">
+  <main class="layout" id="mainLayout">
+    <!-- CỘT TRÁI -->
+    <aside class="sidebar" id="adminSidebar">
       <div class="panel">
         <div class="section-title">1. Lấy dữ liệu từ Sheet</div>
         <div class="tabs">
@@ -697,11 +695,11 @@
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="shortNameCheck" checked />
-          <span>Chỉ lấy <b>tên cuối</b> (VD: Thiều Quang → <b>Quang</b>)</span>
+          <span>Chỉ lấy <b>2 chữ cuối của tên</b> (VD: Phạm Thiều Quang → <b>Thiều Quang</b>)</span>
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="shortPhoneCheck" checked />
-          <span>SĐT chỉ lấy <b>3 số cuối</b> (VD: 0384572481 → <b>481</b>)</span>
+          <span>SĐT chỉ lấy <b>4 số cuối</b> (VD: 0384572481 → <b>2481</b>)</span>
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="excludeNoshow" checked />
@@ -735,7 +733,7 @@
         <div>
           <strong style="font-size:15px;">Bản in khổ giấy A4 Dọc (210 × 297 mm)</strong>
           <div style="font-size:12.5px; color:var(--muted);" id="previewMeta">
-            Đang chờ dữ liệu từ máy Chủ...
+            Đang chờ dữ liệu...
           </div>
         </div>
       </div>
@@ -746,24 +744,22 @@
 
   <script>
     // =========================================================================
-    // CẤU HÌNH ĐỒNG BỘ FIREBASE & MÃ PIN CHỦ (BẠN DÁN THÔNG SỐ FIREBASE VÀO ĐÂY)
+    // CẤU HÌNH ĐỒNG BỘ FIREBASE (KIỂM TRA ĐÚNG LINK databaseURL CỦA BẠN)
     // =========================================================================
-    const ADMIN_PIN = "1234"; // Đổi mã PIN bí mật của riêng bạn ở đây
-
     const FIREBASE_CONFIG = {
-	apiKey: "AIzaSyAnk_feQvbGqH2FTC63_XfRb22whvn8MmA",
-      	authDomain: "ctaste-booking.firebaseapp.com",
-      	databaseURL: "https://ctaste-booking-default-rtdb.asia-southeast1.firebasedatabase.app",
-      	projectId: "ctaste-booking",
-      	storageBucket: "ctaste-booking.firebasestorage.app",
-     	messagingSenderId: "665136289327",
-     	appId: "1:665136289327:web:fbbfe7e1be8ad5567b18da",
-      	measurementId: "G-27R7QFQ4ZT"
+      apiKey: "AIzaSyAnk_feQvbGqH2FTC63_XfRb22whvn8MmA",
+      authDomain: "ctaste-booking.firebaseapp.com",
+      databaseURL: "https://ctaste-booking-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ctaste-booking",
+      storageBucket: "ctaste-booking.firebasestorage.app",
+      messagingSenderId: "665136289327",
+      appId: "1:665136289327:web:fbbfe7e1be8ad5567b18da",
+      measurementId: "G-27R7QFQ4ZT"
     };
     // =========================================================================
 
-    // 8 cột đều nằm gọn trên 1 dòng: STT | NAME | PAX | SĐT | TIME | TABLE | ORDER | NOTED
-    const COL_PCTS = [0.06, 0.12, 0.06, 0.07, 0.075, 0.10, 0.095, 0.42];
+    // 8 cột: STT | NAME (14.5% cho 2 chữ cuối) | PAX | SĐT (7.5% cho 4 số cuối) | TIME | TABLE | ORDER | NOTED
+    const COL_PCTS = [0.06, 0.145, 0.055, 0.075, 0.075, 0.10, 0.09, 0.40];
     const TABLE_HEADERS = ["STT", "NAME", "PAX", "SĐT", "TIME", "TABLE", "ORDER", "NOTED"];
     const DECOR_COL_PCTS = [0.12, 0.07, 0.18, 0.63];
     const KITCHEN_COL_PCTS = [0.22, 0.78];
@@ -773,7 +769,7 @@
     const A4_H_DXA = 16838;
 
     const state = {
-      isAdmin: localStorage.getItem("qsq_is_admin") === "true" || new URLSearchParams(location.search).get("admin") === "1",
+      panelCollapsed: false,
       dbRef: null,
       applyingRemote: false,
       pushTimer: null,
@@ -789,7 +785,7 @@
     const el = {
       dynamicPrintStyle: document.getElementById("dynamicPrintStyle"),
       syncPill: document.getElementById("syncPill"),
-      btnToggleAdmin: document.getElementById("btnToggleAdmin"),
+      btnTogglePanel: document.getElementById("btnTogglePanel"),
       revenueBanner: document.getElementById("revenueBanner"),
       mainLayout: document.getElementById("mainLayout"),
       adminSidebar: document.getElementById("adminSidebar"),
@@ -846,34 +842,12 @@
       previewStage: document.getElementById("previewStage")
     };
 
-    // --- CHẾ ĐỘ CHỦ (ADMIN) vs NHÂN VIÊN (VIEWER) ---
-    function applyAdminUI() {
-      const admin = state.isAdmin;
-      el.adminSidebar.style.display = admin ? "flex" : "none";
-      el.revenueBanner.style.display = admin ? "block" : "none";
-      el.btnSample.style.display = admin ? "inline-flex" : "none";
-      el.mainLayout.classList.toggle("viewer-only", !admin);
-
-      el.btnToggleAdmin.classList.toggle("is-admin", admin);
-      el.btnToggleAdmin.textContent = admin ? "👑 Đang ở Chế độ Chủ (Bấm để khóa)" : "🔒 Chế độ Xem (Mở khóa Chủ)";
-    }
-
-    el.btnToggleAdmin.addEventListener("click", () => {
-      if (state.isAdmin) {
-        state.isAdmin = false;
-        localStorage.setItem("qsq_is_admin", "false");
-        applyAdminUI();
-      } else {
-        const pin = prompt("Nhập mã PIN Chủ để chỉnh sửa dữ liệu (Mặc định: 1234):");
-        if (pin === null) return;
-        if (pin.trim() === ADMIN_PIN) {
-          state.isAdmin = true;
-          localStorage.setItem("qsq_is_admin", "true");
-          applyAdminUI();
-        } else {
-          alert("Sai mã PIN rồi!");
-        }
-      }
+    // --- THU GỌN / MỞ RỘNG THANH CÔNG CỤ (KHÔNG CẦN PIN) ---
+    el.btnTogglePanel.addEventListener("click", () => {
+      state.panelCollapsed = !state.panelCollapsed;
+      el.adminSidebar.style.display = state.panelCollapsed ? "none" : "flex";
+      el.mainLayout.classList.toggle("viewer-only", state.panelCollapsed);
+      el.btnTogglePanel.textContent = state.panelCollapsed ? "⚙️ Mở công cụ" : "👁️ Thu gọn công cụ";
     });
 
     // --- ĐỒNG BỘ FIREBASE REALTIME ---
@@ -885,10 +859,6 @@
       if (!configured) {
         el.syncPill.className = "sync-pill offline";
         el.syncPill.textContent = "⚠️ Chế độ Offline (Chưa gắn Firebase)";
-        if (!state.isAdmin) {
-          state.isAdmin = true;
-          applyAdminUI();
-        }
         return;
       }
 
@@ -949,7 +919,7 @@
     }
 
     function schedulePushToFirebase() {
-      if (!state.dbRef || !state.isAdmin || state.applyingRemote) return;
+      if (!state.dbRef || state.applyingRemote) return;
       clearTimeout(state.pushTimer);
       el.syncPill.textContent = "🟡 Đang lưu lên Cloud...";
       state.pushTimer = setTimeout(() => {
@@ -1777,20 +1747,22 @@
       return list;
     }
 
+    // LẤY 2 CHỮ CUỐI CỦA TÊN KHÁCH (VD: "Phạm Thiều Quang" -> "Thiều Quang", "Hoàng Anh" -> "Hoàng Anh")
     function formatGuestName(fullName) {
       const s = String(fullName ?? "").trim();
       if (!s) return "";
       if (!el.shortNameCheck.checked) return s;
       const parts = s.split(/\s+/);
-      return parts[parts.length - 1];
+      return parts.slice(-2).join(" ");
     }
 
+    // LẤY 4 SỐ CUỐI CỦA SĐT (VD: "0384572481" -> "2481")
     function formatPhone(phone) {
       const s = String(phone ?? "").trim();
       if (!s) return "";
       if (!el.shortPhoneCheck.checked) return s;
       const digits = digitsOnly(s);
-      if (digits.length >= 3) return digits.slice(-3);
+      if (digits.length >= 4) return digits.slice(-4);
       return digits || s;
     }
 
@@ -1941,7 +1913,6 @@
           const curPadSum = curPad * 2 + 16;
           const lineH = Math.round(fPt * 27);
           const topTitleH = (isFirstPage && topTitle) ? (fPt * 24 + 140) : 0;
-          // Tất cả 8 tiêu đề đều nằm gọn trên 1 dòng
           const headerH = lineH + 140;
           const availForRows = Math.max(1000, targetPageH - topTitleH - headerH);
 
@@ -2042,20 +2013,20 @@
       const sampleMatrix = [
         ["Time Frame", "Guest name", "Phone number", "Status", "Time", "Pax", "Table", "", "Note"],
         ["", "", "", "", "", "", "T1", "T2", ""],
-        ["Trưa", "Khánh Ly", "0325794272", "Đã đến", "15:30", "4", "D14", "", "French Fries x1; Grilled Salad x1; Salmon Rillettes x1; Pain Perdu x1"],
+        ["Trưa", "Trần Khánh Ly", "0325794272", "Đã đến", "15:30", "4", "D14", "", "French Fries x1; Grilled Salad x1; Salmon Rillettes x1; Pain Perdu x1"],
         ["18-20h", "Trần Phương", "0528822960", "Đã đến", "17:30", "2", "B1", "", "1 herbal, 1 top, 1 măng tây"],
-        ["18-20h", "Hải Yến", "0358496543", "Đã đến", "17:00", "2", "D1", "", "decor trắng ren 500, cọc 500 2/12"],
+        ["18-20h", "Nguyễn Hoàng Anh", "0358496543", "Đã đến", "17:00", "2", "D1", "", "decor trắng ren 500, cọc 500 2/12"],
         ["18-20h", "Tu Thanh Dong", "0352896894", "Đã đến", "17:30", "4", "D7", "", "Trải khăn free"],
         ["18-20h", "Tu Thanh Dong", "0352896894", "Đã đến", "17:30", "4", "D8", "", "Trải khăn free"],
-        ["18-20h", "Quang Huy", "0826243858", "Đã đến", "17:30", "2", "SF3", "", "Ord 999, 1 gan ngỗng, decor sinh nhật hồng gấp nếp + led HPBD. cọc 500 30/11"],
+        ["18-20h", "Lê Việt Anh", "0826243858", "Đã đến", "17:30", "2", "SF3", "", "Ord 999, 1 gan ngỗng, decor sinh nhật hồng gấp nếp + led HPBD. cọc 500 30/11"],
         ["18-20h", "Nguyễn Long", "0961710987", "Đã đến", "18:00", "2", "D5", "", "ORD Note, decor be sinh nhật, cọc 500 (zalo OA)"],
-        ["18-20h", "Đăng", "0868271269", "Đã đến", "20:30", "2", "D14", "", "ord 1 first, 1 sprite, 1 dưa hấu"],
+        ["18-20h", "Minh Đăng", "0868271269", "Đã đến", "20:30", "2", "D14", "", "ord 1 first, 1 sprite, 1 dưa hấu"],
         ["18-20h", "Nguyễn Thục Anh", "0919195189", "Đã đến", "18:30", "2", "D6", "", "Decor tone be 300k, Set menu: first_bloom, đã đặt cọc 500k ngày 5/12"],
         ["18-20h", "Nguyễn Hà Thái An", "0839840668", "Đã đến", "19:00", "3", "SF1", "", "FIX SF1"],
         ["18-20h", "Hoàng Tường Vy", "0868082007", "Đã đến", "19:00", "2", "", "SF3", "fix SF3"],
         ["18-20h", "Hương Giang", "0393786836", "Đã đến", "19:30", "2", "B2", "", "Decor tone hồng đậm + khăn ăn xanh gấp trái tim, bàn B2, đã cọc 500 (1/12)"],
         ["18-20h", "KOL (Lê Hà My)", "", "Đã đến", "20:00", "2", "SF2", "", "Decor tone đỏ, set 1250 + 1 Panna Cotta"],
-        ["20-22h", "Thiều Quang", "0909999822", "Đã đến", "20:30", "2", "D9", "", "decor noel hồng, voan xanh lá, cọc 500 3/12"]
+        ["20-22h", "Phạm Thiều Quang", "0909999822", "Đã đến", "20:30", "2", "D9", "", "decor noel hồng, voan xanh lá, cọc 500 3/12"]
       ];
       state.sourceName = "Booking_QuySuQuang";
       extractBookingsFromMatrix(sampleMatrix, "Dữ liệu mẫu");
@@ -2164,7 +2135,7 @@
             <td style="${tdPadStyle}">${escapeHtml(ordText)}</td>
             <td style="${tdPadStyle}">${escapeHtml(formatNotedCell(b))}</td>
           </tr>`;
-        }).join("") : `<tr><td colspan="8" style="color:#64748b; padding:24px;">Chưa có dữ liệu booking. Hãy đợi máy Chủ nạp dữ liệu (hoặc bấm "Chế độ Xem" để mở khóa Chủ).</td></tr>`;
+        }).join("") : `<tr><td colspan="8" style="color:#64748b; padding:24px;">Chưa có dữ liệu booking. Hãy dán bảng từ Google Sheet hoặc bấm "Dữ liệu mẫu".</td></tr>`;
 
         const colgroupHtml = `<colgroup>${COL_PCTS.map(p => `<col style="width:${(p * 100).toFixed(1)}%;">`).join("")}</colgroup>`;
         const theadHtml = `<tr>${TABLE_HEADERS.map(h => `<th>${h}</th>`).join("")}</tr>`;
@@ -2248,7 +2219,7 @@
       const anyDecorShown = pages.some(p => p.showDecorBox);
       el.previewMeta.innerHTML = state.allBookings.length
         ? `Đang xuất <b>${list.length}</b> đoàn • Tổng <b>${totalPax}</b> khách • Đã cọc: <b>${depositCount}</b> • Bàn Decor: <b>${decorItems.length}</b> ${decorItems.length && !anyDecorShown && el.decorSummaryMode.value === "auto" ? "(Ẩn Decor vì hết chỗ)" : ""} • Số trang: <b>${pages.length}</b>`
-        : `Đang chờ dữ liệu từ máy Chủ...`;
+        : `Đang chờ dữ liệu...`;
     }
 
     // --- XUẤT FILE WORD (.DOCX) ---
@@ -2548,7 +2519,6 @@
     }
 
     // --- KHỞI TẠO ---
-    applyAdminUI();
     syncPresetButtons();
     updatePrintMarginRule();
     renderPreview();
