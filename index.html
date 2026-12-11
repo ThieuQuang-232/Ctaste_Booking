@@ -606,12 +606,12 @@
           </div>
           <div class="grid-2">
             <div class="field">
-              <label for="kFirstCount">Set First <span id="hintFirstCount" style="color:var(--primary);font-weight:400;"></span></label>
-              <input type="text" id="kFirstCount" placeholder="VD: 5 hoặc trống" />
+              <label for="kFirstCount">Hỏi bếp Set First <span id="hintFirstCount" style="color:var(--primary);font-weight:600;"></span></label>
+              <input type="text" id="kFirstCount" placeholder="Để trống = chấm ghi tay" />
             </div>
             <div class="field">
-              <label for="kNotesCount">Set Notes <span id="hintNotesCount" style="color:var(--primary);font-weight:400;"></span></label>
-              <input type="text" id="kNotesCount" placeholder="VD: 3 hoặc trống" />
+              <label for="kNotesCount">Hỏi bếp Set Notes <span id="hintNotesCount" style="color:var(--primary);font-weight:600;"></span></label>
+              <input type="text" id="kNotesCount" placeholder="Để trống = chấm ghi tay" />
             </div>
           </div>
         </div>
@@ -758,7 +758,6 @@
     };
     // =========================================================================
 
-    // 8 cột: STT | NAME (14.5% cho 2 chữ cuối) | PAX | SĐT (7.5% cho 4 số cuối) | TIME | TABLE | ORDER | NOTED
     const COL_PCTS = [0.06, 0.145, 0.055, 0.075, 0.075, 0.10, 0.09, 0.40];
     const TABLE_HEADERS = ["STT", "NAME", "PAX", "SĐT", "TIME", "TABLE", "ORDER", "NOTED"];
     const DECOR_COL_PCTS = [0.12, 0.07, 0.18, 0.63];
@@ -842,7 +841,7 @@
       previewStage: document.getElementById("previewStage")
     };
 
-    // --- THU GỌN / MỞ RỘNG THANH CÔNG CỤ (KHÔNG CẦN PIN) ---
+    // --- THU GỌN / MỞ RỘNG THANH CÔNG CỤ ---
     el.btnTogglePanel.addEventListener("click", () => {
       state.panelCollapsed = !state.panelCollapsed;
       el.adminSidebar.style.display = state.panelCollapsed ? "none" : "flex";
@@ -1161,7 +1160,7 @@
       return parseInt(m[1], 10) * 60 + parseInt(m[2] || "0", 10);
     }
 
-    // --- NHẬN DIỆN MENU ORDER: CHỈ TÍNH MÓN ĂN CHO ALC ---
+    // --- NHẬN DIỆN MENU ORDER: HỖ TRỢ CẢ VIẾT LIỀN (ord999, ord1250, ordNotes, setFirst...) ---
     const ALC_FOOD_KEYWORDS = [
       "charcuterie", "thịt nguội", "phô mai thượng hạng",
       "carpaccio", "bò tái cắt lát",
@@ -1212,15 +1211,19 @@
       if (!combinedRaw) return "";
 
       const s = norm(combinedRaw);
-      const hasFirst = /\b999\b|\b999k\b|\bfirst[\s_]*bloom\b|\bfirst\b/i.test(s);
 
-      const cleanedForNote = s.replace(/\btake\s+note\b/gi, "");
-      const hasNotes = /\b1[.,]?250\b|\bgrace[\s_]*notes?\b|(?:ord|order|set|đặt|dat|ăn|an)\s*notes?\b|\bnotes\b/i.test(cleanedForNote);
+      // 1. Set 999 / First Bloom -> FIRST (hỗ trợ viết liền: ord999, set999, od999, 999k, firstbloom, ordfirst, setfirst...)
+      const hasFirst = /(?<!\d)999(?!\d)|first[\s_-]*bloom|(?:ord|order|od|set|đặt|dat|ăn|an|menu|combo|\d+)[\s_-]*first\b|\bfirst\b/i.test(s);
 
+      // 2. Set 1250 / Grace Notes -> NOTES (hỗ trợ viết liền: ord1250, set1250, ordnote, ordnotes, setnotes, gracenotes...)
+      const cleanedForNote = s.replace(/\btake[\s_-]*notes?\b/gi, " ");
+      const hasNotes = /(?<!\d)1[.,]?250(?!\d)|grace[\s_-]*notes?|(?:ord|order|od|set|đặt|dat|ăn|an|menu|combo|\d+)[\s_-]*notes?\b|\bnotes\b/i.test(cleanedForNote);
+
+      // 3. Món lẻ À la Carte -> ALC (xóa cụm tên set trước khi quét ALC)
       const cleanedForAlc = s
-        .replace(/\bfirst[\s_]*bloom\b/gi, " ")
-        .replace(/\bgrace[\s_]*notes?\b/gi, " ")
-        .replace(/(?:ord|order|set|đặt|dat|ăn|an)\s*notes?\b/gi, " ");
+        .replace(/first[\s_-]*bloom/gi, " ")
+        .replace(/grace[\s_-]*notes?/gi, " ")
+        .replace(/(?:ord|order|od|set|đặt|dat|ăn|an|menu|combo)[\s_-]*notes?\b/gi, " ");
 
       const hasAlcKeyword = ALC_FOOD_KEYWORDS.some(kw => {
         const idx = cleanedForAlc.indexOf(kw);
@@ -1238,6 +1241,42 @@
       if (hasAlc) parts.push("ALC");
 
       return parts.join(" + ");
+    }
+
+    // --- ĐẾM CHÍNH XÁC SỐ SET FIRST / SET NOTES ĐÃ ĐẶT ---
+    function extractSetCountForType(b, setType) {
+      const s = norm(`${b.product || ""} ${b.note || ""}`).replace(/\bmột\b/g, "1").replace(/\bhai\b/g, "2").replace(/\bba\b/g, "3");
+      const pax = parseInt(b.pax, 10) || 2;
+      const defaultByPax = Math.max(1, Math.round(pax / 2));
+
+      if (setType === "FIRST") {
+        // Bắt số trước set 999 / first: vd "6 SET 999", "02 set menu 999k", "1 first", "đặt trước 1 set First Bloom"
+        const m = s.match(/(?:^|[\s,.;:+(])(\d{1,2})\s*(?:set(?:\s*menu)?[\s_-]*(?:999|first)|first[\s_-]*bloom|first|999)/i);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n >= 1 && n <= 30) return n;
+        }
+        return defaultByPax;
+      } else {
+        // Bắt số trước set 1250 / notes: vd "3 SET NOTE", "2 set 1250", "1 set notes", "2 grace notes"
+        const m = s.match(/(?:^|[\s,.;:+(])(\d{1,2})\s*(?:set(?:\s*menu)?[\s_-]*(?:1[.,]?250|notes?|grace)|grace[\s_-]*notes?|notes?|1[.,]?250)/i);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n >= 1 && n <= 30) return n;
+        }
+        return defaultByPax;
+      }
+    }
+
+    function countPreorderedSets(list) {
+      let firstSets = 0;
+      let notesSets = 0;
+      list.forEach(b => {
+        const ord = detectOrderType(b);
+        if (ord.includes("FIRST")) firstSets += extractSetCountForType(b, "FIRST");
+        if (ord.includes("NOTES")) notesSets += extractSetCountForType(b, "NOTES");
+      });
+      return { firstSets, notesSets };
     }
 
     // --- DỰ KIẾN DOANH THU ---
@@ -1450,6 +1489,10 @@
         return false;
       }
 
+      if (/menu\s*is\s*vnd|for\s*(two|three|four)\s*guests|including\s*service\s*charge/i.test(s)) {
+        return false;
+      }
+
       if (/(\d+[.,]\d{3}\b|\b\d{5,}\b|\b\d+\s*(k|tr|triệu|trieu|đ|vnd|vnđ)\b)/i.test(cleaned)) {
         return true;
       }
@@ -1503,7 +1546,7 @@
       }));
     }
 
-    function getKitchenConfig() {
+    function getKitchenConfig(list) {
       const size = el.kitchenSizeSelect.value;
       const usableW = A4_W_DXA - (parseInt(el.marginSelect.value, 10) || 567) * 2;
       const col2W = usableW * KITCHEN_COL_PCTS[1] - 180;
@@ -1512,25 +1555,25 @@
       const oneLineDots = ".".repeat(dotCount);
       const twoLineDots = `${oneLineDots}\n${oneLineDots}`;
 
-      const shortDotCount = Math.max(20, Math.min(45, Math.floor(dotCount * 0.3)));
+      const shortDotCount = Math.max(16, Math.min(34, Math.floor(dotCount * 0.22)));
       const shortDots = ".".repeat(shortDotCount);
 
       const useTwoLines = size !== "medium";
       const rowHeightDxa = size === "xlarge" ? 1020 : size === "wide" ? 780 : 540;
-      const setRowHeightDxa = size === "xlarge" ? 620 : size === "wide" ? 510 : 420;
+      const setRowHeightDxa = size === "xlarge" ? 1020 : size === "wide" ? 860 : 720;
       const padDxa = size === "xlarge" ? 130 : size === "wide" ? 100 : 75;
 
       const defaultBlankFood = useTwoLines ? twoLineDots : oneLineDots;
+      const { firstSets, notesSets } = countPreorderedSets(list || []);
+
+      const setLine1 = `Đã đặt trước:   Set First (999): ${firstSets} set     |     Set Notes (1250): ${notesSets} set`;
+      const setLine2 = `Hỏi bếp (Còn):  Set First: ${el.kFirstCount.value.trim() || shortDots}     |     Set Notes: ${el.kNotesCount.value.trim() || shortDots}`;
 
       const rows = [
         { label: "Món hết (Bếp)", value: el.kOutFood.value.trim() || defaultBlankFood, heightDxa: rowHeightDxa },
         { label: "Món cần đẩy", value: el.kPushFood.value.trim() || defaultBlankFood, heightDxa: rowHeightDxa },
         { label: "Nước hết (Bar)", value: el.kOutDrink.value.trim() || defaultBlankFood, heightDxa: rowHeightDxa },
-        {
-          label: "Số lượng Set",
-          value: `Set First (999): ${el.kFirstCount.value.trim() || shortDots}     |     Set Notes (1250): ${el.kNotesCount.value.trim() || shortDots}`,
-          heightDxa: setRowHeightDxa
-        }
+        { label: "Số lượng Set", value: `${setLine1}\n${setLine2}`, heightDxa: setRowHeightDxa }
       ];
 
       return { rows, padDxa, totalHeightDxa: 360 + rows.reduce((s, r) => s + r.heightDxa, 0) };
@@ -1595,10 +1638,6 @@
 
       for (let r = dataStartIdx; r < matrix.length; r++) {
         const row = matrix[r] || [];
-        const rawRowText = row.map(norm).join(" ");
-        if (rawRowText.includes("total") || rawRowText.includes("bàn cạnh cửa kính") || rawRowText.includes("turn 1")) {
-          break;
-        }
 
         const tfRaw = cols.timeFrame >= 0 ? String(row[cols.timeFrame] ?? "").trim() : "";
         if (tfRaw) lastTimeFrame = tfRaw;
@@ -1612,6 +1651,19 @@
         const t2 = cols.t2 >= 0 ? String(row[cols.t2] ?? "").trim() : "";
         const product = cols.product >= 0 ? String(row[cols.product] ?? "").trim() : "";
         const note = cols.note >= 0 ? String(row[cols.note] ?? "").trim() : "";
+
+        const isFooterSummary =
+          (!guest && row.some(c => {
+            const s = norm(c);
+            return s === "total" || s === "tổng" || s === "turn 1" || s.includes("bàn cạnh cửa kính") || s.includes("bàn thường");
+          })) ||
+          norm(phone) === "total" ||
+          norm(status) === "total" ||
+          norm(time) === "total";
+
+        if (isFooterSummary) {
+          break;
+        }
 
         if (!guest && !phone && !time && !pax && !t1 && !t2 && !note) continue;
 
@@ -1747,7 +1799,6 @@
       return list;
     }
 
-    // LẤY 2 CHỮ CUỐI CỦA TÊN KHÁCH (VD: "Phạm Thiều Quang" -> "Thiều Quang", "Hoàng Anh" -> "Hoàng Anh")
     function formatGuestName(fullName) {
       const s = String(fullName ?? "").trim();
       if (!s) return "";
@@ -1756,7 +1807,6 @@
       return parts.slice(-2).join(" ");
     }
 
-    // LẤY 4 SỐ CUỐI CỦA SĐT (VD: "0384572481" -> "2481")
     function formatPhone(phone) {
       const s = String(phone ?? "").trim();
       if (!s) return "";
@@ -1787,10 +1837,9 @@
       const filtered = getFilteredBookings();
       const activeCounts = buildTableCounts(filtered);
 
-      const preFirst = filtered.filter(b => detectOrderType(b).includes("FIRST")).length;
-      const preNotes = filtered.filter(b => detectOrderType(b).includes("NOTES")).length;
-      el.hintFirstCount.textContent = preFirst ? `(Đặt trước: ${preFirst} bàn)` : "";
-      el.hintNotesCount.textContent = preNotes ? `(Đặt trước: ${preNotes} bàn)` : "";
+      const { firstSets, notesSets } = countPreorderedSets(filtered);
+      el.hintFirstCount.textContent = `(Đã đặt: ${firstSets} set)`;
+      el.hintNotesCount.textContent = `(Đã đặt: ${notesSets} set)`;
 
       el.guestListWrap.style.display = state.allBookings.length ? "block" : "none";
       el.guestFilterList.innerHTML = visibleInPanel.map(b => {
@@ -2016,16 +2065,17 @@
         ["Trưa", "Trần Khánh Ly", "0325794272", "Đã đến", "15:30", "4", "D14", "", "French Fries x1; Grilled Salad x1; Salmon Rillettes x1; Pain Perdu x1"],
         ["18-20h", "Trần Phương", "0528822960", "Đã đến", "17:30", "2", "B1", "", "1 herbal, 1 top, 1 măng tây"],
         ["18-20h", "Nguyễn Hoàng Anh", "0358496543", "Đã đến", "17:00", "2", "D1", "", "decor trắng ren 500, cọc 500 2/12"],
+        ["18-20h", "Mr. Bryan", "852 69768276", "Đã đến", "18:00", "3", "D10", "", "The menu is VND 999,000++ for two guests, so for three guests it comes to VND 1,498,500++, which is VND 1,730,768 in total including service charge and government tax."],
         ["18-20h", "Tu Thanh Dong", "0352896894", "Đã đến", "17:30", "4", "D7", "", "Trải khăn free"],
         ["18-20h", "Tu Thanh Dong", "0352896894", "Đã đến", "17:30", "4", "D8", "", "Trải khăn free"],
-        ["18-20h", "Lê Việt Anh", "0826243858", "Đã đến", "17:30", "2", "SF3", "", "Ord 999, 1 gan ngỗng, decor sinh nhật hồng gấp nếp + led HPBD. cọc 500 30/11"],
-        ["18-20h", "Nguyễn Long", "0961710987", "Đã đến", "18:00", "2", "D5", "", "ORD Note, decor be sinh nhật, cọc 500 (zalo OA)"],
+        ["18-20h", "Lê Việt Anh", "0826243858", "Đã đến", "17:30", "2", "SF3", "", "ord999, 1 gan ngỗng, decor sinh nhật hồng gấp nếp + led HPBD. cọc 500 30/11"],
+        ["18-20h", "Nguyễn Long", "0961710987", "Đã đến", "18:00", "2", "D5", "", "ordNotes, decor be sinh nhật, cọc 500 (zalo OA)"],
         ["18-20h", "Minh Đăng", "0868271269", "Đã đến", "20:30", "2", "D14", "", "ord 1 first, 1 sprite, 1 dưa hấu"],
         ["18-20h", "Nguyễn Thục Anh", "0919195189", "Đã đến", "18:30", "2", "D6", "", "Decor tone be 300k, Set menu: first_bloom, đã đặt cọc 500k ngày 5/12"],
         ["18-20h", "Nguyễn Hà Thái An", "0839840668", "Đã đến", "19:00", "3", "SF1", "", "FIX SF1"],
         ["18-20h", "Hoàng Tường Vy", "0868082007", "Đã đến", "19:00", "2", "", "SF3", "fix SF3"],
         ["18-20h", "Hương Giang", "0393786836", "Đã đến", "19:30", "2", "B2", "", "Decor tone hồng đậm + khăn ăn xanh gấp trái tim, bàn B2, đã cọc 500 (1/12)"],
-        ["18-20h", "KOL (Lê Hà My)", "", "Đã đến", "20:00", "2", "SF2", "", "Decor tone đỏ, set 1250 + 1 Panna Cotta"],
+        ["18-20h", "KOL (Lê Hà My)", "", "Đã đến", "20:00", "2", "SF2", "", "Decor tone đỏ, ord1250 + 1 Panna Cotta"],
         ["20-22h", "Phạm Thiều Quang", "0909999822", "Đã đến", "20:30", "2", "D9", "", "decor noel hồng, voan xanh lá, cọc 500 3/12"]
       ];
       state.sourceName = "Booking_QuySuQuang";
@@ -2106,7 +2156,7 @@
 
       const tableCounts = buildTableCounts(list);
       const decorItems = buildDecorItems(list, tableCounts);
-      const kitchenCfg = getKitchenConfig();
+      const kitchenCfg = getKitchenConfig(list);
       const pages = paginateAndLayout(list, tableCounts, decorItems, kitchenCfg);
       const topTitle = el.topTitleInput.value.trim();
 
@@ -2268,7 +2318,7 @@
     async function generateBookingDocx(list) {
       const tableCounts = buildTableCounts(list);
       const decorItems = buildDecorItems(list, tableCounts);
-      const kitchenCfg = getKitchenConfig();
+      const kitchenCfg = getKitchenConfig(list);
       const pages = paginateAndLayout(list, tableCounts, decorItems, kitchenCfg);
       const topTitle = el.topTitleInput.value.trim();
       const marginDxa = parseInt(el.marginSelect.value, 10);
