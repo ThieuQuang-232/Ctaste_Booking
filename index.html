@@ -147,6 +147,9 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: #059669; border-color: #059669; color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-danger-soft { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
     .btn-sm { padding: 4px 9px; font-size: 12px; }
     .btn-preset { flex: 1; justify-content: center; padding: 7px 8px; font-size: 12px; }
     .btn-preset.active {
@@ -166,7 +169,7 @@
     }
     .layout.viewer-only {
       grid-template-columns: 1fr;
-      max-width: 980px;
+      max-width: 1120px;
     }
     @media (max-width: 1100px) {
       .layout { grid-template-columns: 1fr; }
@@ -229,6 +232,42 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.08);
     }
 
+    .ws-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .ws-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.15s;
+    }
+    .ws-tab:hover { background: #f8fafc; }
+    .ws-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.2);
+    }
+    .ws-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: #ef4444;
+      color: #fff;
+      font-weight: 700;
+    }
+
     .paste-box {
       width: 100%;
       min-height: 82px;
@@ -282,7 +321,7 @@
       margin-bottom: 3px;
       color: #334155;
     }
-    .field input, .field select {
+    .field input, .field select, .field textarea {
       width: 100%;
       padding: 7px 9px;
       border: 1px solid var(--border);
@@ -290,12 +329,17 @@
       font-size: 13px;
       font-family: inherit;
     }
-    .field input:focus, .field select:focus {
+    .field input:focus, .field select:focus, .field textarea:focus {
       outline: 2px solid rgba(29, 78, 216, 0.18);
       border-color: var(--primary);
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 768px) {
+      .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
 
     .checkbox-row {
       display: flex;
@@ -459,9 +503,113 @@
       align-self: center;
     }
 
+    /* FLOOR MAP & OPS DASHBOARD */
+    .ops-stack { display: flex; flex-direction: column; gap: 16px; }
+    .alert-card {
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid;
+    }
+    .alert-card.danger { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .alert-card.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .alert-card.info { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .alert-card h3 { margin: 0 0 8px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+    .alert-list { margin: 0; padding-left: 18px; font-size: 13px; }
+    .alert-list li { margin-bottom: 4px; }
+
+    .floor-zone-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin: 12px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .floor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .table-tile {
+      border-radius: 9px;
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 82px;
+    }
+    .table-tile.free { border-color: #86efac; background: #f0fdf4; }
+    .table-tile.one-turn { border-color: #fcd34d; background: #fffbeb; }
+    .table-tile.full { border-color: #93c5fd; background: #eff6ff; }
+    .table-tile.conflict { border-color: #ef4444; background: #fef2f2; box-shadow: 0 0 0 2px rgba(239,68,68,0.18); }
+
+    .tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .tile-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .tile-badge.free { background: #bbf7d0; color: #166534; }
+    .tile-badge.one { background: #fde68a; color: #92400e; }
+    .tile-badge.full { background: #bfdbfe; color: #1e40af; }
+    .tile-badge.err { background: #fecaca; color: #991b1b; }
+
+    .tile-slot {
+      font-size: 11.5px;
+      line-height: 1.3;
+      color: #1e293b;
+      border-top: 1px dashed rgba(0,0,0,0.1);
+      padding-top: 3px;
+    }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .supply-chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .supply-chip b { color: var(--primary); font-size: 13.5px; }
+
+    /* STATS & HISTORY */
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+    }
+    .kpi-card span { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-card strong { display: block; font-size: 20px; color: var(--text); margin-top: 2px; }
+    .kpi-card small { font-size: 11px; color: var(--muted); }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .history-table th, .history-table td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .history-table th { background: #f1f5f9; font-weight: 700; }
+
     @media print {
       body { background: #fff; }
-      .topbar, .revenue-banner, .sidebar, .preview-header, .page-tag { display: none !important; }
+      .topbar, .revenue-banner, .sidebar, .ws-tabs, .preview-header, .page-tag, #tabOpsView, #tabHistoryView { display: none !important; }
+      #tabPrintView { display: block !important; }
       .layout { display: block; margin: 0; padding: 0; max-width: none; }
       .preview-stage { background: #fff; padding: 0; gap: 0; display: block; }
       .a4-page {
@@ -486,7 +634,7 @@
           Web của Quỷ Sứ Quang
           <span class="sync-pill" id="syncPill">Đang kết nối...</span>
         </h1>
-        <p id="subBrandText">Chuyển Sheet Booking → Word A4 Dọc • Đồng bộ trực tuyến giữa các máy</p>
+        <p id="subBrandText">Chuyển Sheet Booking → Word A4 Dọc • Sơ đồ bàn • Thống kê khách tháng</p>
       </div>
     </div>
     <div class="topbar-actions">
@@ -554,7 +702,7 @@
       </div>
 
       <div class="panel">
-        <div class="section-title">2. Chọn bảng phụ đi kèm</div>
+        <div class="section-title">2. Chọn bảng phụ đi kèm (in vào A4)</div>
 
         <div style="display:flex; gap:6px; margin-bottom:10px;">
           <button type="button" class="btn btn-preset active" id="btnPresetShift">🏁 Vào ca (Khách + Decor)</button>
@@ -622,7 +770,7 @@
 
         <div class="field">
           <label for="topTitleInput">Tiêu đề đầu trang (để trống nếu không cần)</label>
-          <input type="text" id="topTitleInput" placeholder="VD: BOOKING NGÀY 09/12/2026" />
+          <input type="text" id="topTitleInput" placeholder="VD: BOOKING NGÀY 12/12/2026" />
         </div>
 
         <div class="grid-2">
@@ -727,18 +875,109 @@
       </div>
     </aside>
 
-    <!-- CỘT PHẢI: XEM TRƯỚC -->
+    <!-- CỘT PHẢI: WORKSPACE 3 TAB -->
     <section>
-      <div class="preview-header">
-        <div>
-          <strong style="font-size:15px;">Bản in khổ giấy A4 Dọc (210 × 297 mm)</strong>
-          <div style="font-size:12.5px; color:var(--muted);" id="previewMeta">
-            Đang chờ dữ liệu...
+      <div class="ws-tabs">
+        <button type="button" class="ws-tab active" data-ws="print">📄 Bản in A4</button>
+        <button type="button" class="ws-tab" data-ws="ops">
+          🗺️ Sơ đồ bàn & Vận hành ca
+          <span class="ws-badge" id="opsAlertBadge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="ws-tab" data-ws="history">📅 Lưu ngày & Thống kê tháng</button>
+      </div>
+
+      <!-- TAB 1: BẢN IN A4 -->
+      <div id="tabPrintView">
+        <div class="preview-header">
+          <div>
+            <strong style="font-size:15px;">Bản in khổ giấy A4 Dọc (210 × 297 mm)</strong>
+            <div style="font-size:12.5px; color:var(--muted);" id="previewMeta">
+              Đang chờ dữ liệu...
+            </div>
+          </div>
+        </div>
+        <div class="preview-stage" id="previewStage"></div>
+      </div>
+
+      <!-- TAB 2: SƠ ĐỒ BÀN + CẢNH BÁO ĐỎ + CHUẨN BỊ ĐỒ DECOR / BẾP -->
+      <div id="tabOpsView" style="display:none;">
+        <div class="ops-stack" id="opsContent"></div>
+      </div>
+
+      <!-- TAB 3: LƯU NGÀY & THỐNG KÊ THÁNG (KHÔNG CÓ TIỀN) -->
+      <div id="tabHistoryView" style="display:none;">
+        <div class="ops-stack">
+          <div class="panel">
+            <div class="section-title">Lưu tổng kết khách trong ngày (tự động từ bảng đang mở)</div>
+            <div class="grid-3" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="saveDateInput">Chọn ngày lưu</label>
+                <input type="date" id="saveDateInput" />
+              </div>
+              <div class="field">
+                <label for="savePaxInput">Tổng khách đến (Pax thực tế)</label>
+                <input type="number" id="savePaxInput" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label for="saveGroupsInput">Số đoàn / bàn đến</label>
+                <input type="number" id="saveGroupsInput" min="0" value="0" />
+              </div>
+            </div>
+            <div class="grid-4" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="saveWalkinInput">Khách Walk-in / IH (Pax)</label>
+                <input type="number" id="saveWalkinInput" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label for="saveNoshowInput">Khách Huỷ / No-show (đoàn)</label>
+                <input type="number" id="saveNoshowInput" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label for="saveDecorInput">Số bàn Decor</label>
+                <input type="number" id="saveDecorInput" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label for="saveSetsInput">Set đặt (First / Notes)</label>
+                <input type="text" id="saveSetsInput" readonly style="background:#f8fafc;" />
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+              <label for="saveDayNote">Ghi chú ca trong ngày (không bắt buộc)</label>
+              <input type="text" id="saveDayNote" placeholder="VD: Đông Walk-in tối, hết Rib eye lúc 20h..." />
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-success" id="btnSaveDayStats">💾 Lưu thống kê ngày này</button>
+              <span id="saveDayStatus" style="font-size:12.5px; color:#059669; font-weight:600;"></span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="section-title">
+              <span>Thống kê tổng hợp theo tháng</span>
+              <input type="month" id="statsMonthInput" style="padding:4px 8px; border:1px solid var(--border); border-radius:6px; font-size:12.5px;" />
+            </div>
+            <div class="grid-4" id="monthKpiGrid" style="margin-bottom:14px;"></div>
+            <div style="overflow-x:auto;">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>Ngày</th>
+                    <th>Số đoàn</th>
+                    <th>Tổng Pax</th>
+                    <th>Walk-in / IH (Pax)</th>
+                    <th>Huỷ / No-show</th>
+                    <th>Bàn Decor</th>
+                    <th>Set First / Notes</th>
+                    <th>Ghi chú ngày</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
-
-      <div class="preview-stage" id="previewStage"></div>
     </section>
   </main>
 
@@ -763,13 +1002,18 @@
     const DECOR_COL_PCTS = [0.12, 0.07, 0.18, 0.63];
     const KITCHEN_COL_PCTS = [0.22, 0.78];
 
+    const WINDOW_TABLES = ["B1", "B2", "D1", "D4", "D5", "D9", "D10", "D14", "SF1", "SF2", "SF3"];
+    const NORMAL_TABLES = ["D2", "D3", "D6", "D7", "D8", "D11", "D12", "D13"];
+
     const DXA_PER_MM = 56.6929;
     const A4_W_DXA = 11906;
     const A4_H_DXA = 16838;
 
     const state = {
       panelCollapsed: false,
+      activeWorkspace: "print",
       dbRef: null,
+      historyRef: null,
       applyingRemote: false,
       pushTimer: null,
       workbook: null,
@@ -778,7 +1022,8 @@
       uncheckedIds: [],
       allBookings: [],
       timeFrames: [],
-      lastLabelInfo: ""
+      lastLabelInfo: "",
+      monthHistory: {}
     };
 
     const el = {
@@ -792,6 +1037,25 @@
       revRangeText: document.getElementById("revRangeText"),
       revBreakdown: document.getElementById("revBreakdown"),
       revScenario: document.getElementById("revScenario"),
+      wsTabs: document.querySelectorAll(".ws-tab"),
+      opsAlertBadge: document.getElementById("opsAlertBadge"),
+      tabPrintView: document.getElementById("tabPrintView"),
+      tabOpsView: document.getElementById("tabOpsView"),
+      tabHistoryView: document.getElementById("tabHistoryView"),
+      opsContent: document.getElementById("opsContent"),
+      saveDateInput: document.getElementById("saveDateInput"),
+      savePaxInput: document.getElementById("savePaxInput"),
+      saveGroupsInput: document.getElementById("saveGroupsInput"),
+      saveWalkinInput: document.getElementById("saveWalkinInput"),
+      saveNoshowInput: document.getElementById("saveNoshowInput"),
+      saveDecorInput: document.getElementById("saveDecorInput"),
+      saveSetsInput: document.getElementById("saveSetsInput"),
+      saveDayNote: document.getElementById("saveDayNote"),
+      btnSaveDayStats: document.getElementById("btnSaveDayStats"),
+      saveDayStatus: document.getElementById("saveDayStatus"),
+      statsMonthInput: document.getElementById("statsMonthInput"),
+      monthKpiGrid: document.getElementById("monthKpiGrid"),
+      historyTableBody: document.getElementById("historyTableBody"),
       tabBtns: document.querySelectorAll(".tab-btn"),
       tabPaste: document.getElementById("tabPaste"),
       tabFile: document.getElementById("tabFile"),
@@ -841,7 +1105,34 @@
       previewStage: document.getElementById("previewStage")
     };
 
-    // --- THU GỌN / MỞ RỘNG THANH CÔNG CỤ ---
+    const todayStr = new Date().toISOString().slice(0, 10);
+    el.saveDateInput.value = todayStr;
+    el.statsMonthInput.value = todayStr.slice(0, 7);
+
+    // Hiển thị lỗi ngay trên màn hình nếu có sự cố bất ngờ
+    window.addEventListener("error", (ev) => {
+      if (el.statusBadge) {
+        el.statusBadge.style.display = "block";
+        el.statusBadge.style.background = "#fef2f2";
+        el.statusBadge.style.color = "#991b1b";
+        el.statusBadge.style.borderColor = "#fecaca";
+        el.statusBadge.textContent = "⚠️ Lỗi: " + (ev.message || "Không xác định");
+      }
+    });
+
+    // --- WORKSPACE TABS ---
+    el.wsTabs.forEach(btn => {
+      btn.addEventListener("click", () => {
+        el.wsTabs.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeWorkspace = btn.dataset.ws;
+        el.tabPrintView.style.display = state.activeWorkspace === "print" ? "block" : "none";
+        el.tabOpsView.style.display = state.activeWorkspace === "ops" ? "block" : "none";
+        el.tabHistoryView.style.display = state.activeWorkspace === "history" ? "block" : "none";
+        if (state.activeWorkspace === "history") loadMonthHistory();
+      });
+    });
+
     el.btnTogglePanel.addEventListener("click", () => {
       state.panelCollapsed = !state.panelCollapsed;
       el.adminSidebar.style.display = state.panelCollapsed ? "none" : "flex";
@@ -858,12 +1149,16 @@
       if (!configured) {
         el.syncPill.className = "sync-pill offline";
         el.syncPill.textContent = "⚠️ Chế độ Offline (Chưa gắn Firebase)";
+        loadMonthHistory();
         return;
       }
 
       try {
-        firebase.initializeApp(FIREBASE_CONFIG);
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
         state.dbRef = firebase.database().ref("ctaste_booking_live");
+        state.historyRef = firebase.database().ref("ctaste_history");
 
         el.syncPill.className = "sync-pill online";
         el.syncPill.textContent = "🟢 Đang kết nối Realtime...";
@@ -883,6 +1178,8 @@
           el.syncPill.className = "sync-pill offline";
           el.syncPill.textContent = "🔴 Lỗi đồng bộ Firebase";
         });
+
+        loadMonthHistory();
       } catch (e) {
         console.error(e);
         el.syncPill.className = "sync-pill offline";
@@ -1032,7 +1329,7 @@
       schedulePushToFirebase();
     });
 
-    // --- TABS ---
+    // --- TABS NGUỒN DỮ LIỆU ---
     el.tabBtns.forEach(btn => {
       btn.addEventListener("click", () => {
         el.tabBtns.forEach(b => b.classList.remove("active"));
@@ -1160,7 +1457,7 @@
       return parseInt(m[1], 10) * 60 + parseInt(m[2] || "0", 10);
     }
 
-    // --- NHẬN DIỆN MENU ORDER: HỖ TRỢ CẢ VIẾT LIỀN (ord999, ord1250, ordNotes, setFirst...) ---
+    // --- NHẬN DIỆN MENU ORDER ---
     const ALC_FOOD_KEYWORDS = [
       "charcuterie", "thịt nguội", "phô mai thượng hạng",
       "carpaccio", "bò tái cắt lát",
@@ -1211,15 +1508,11 @@
       if (!combinedRaw) return "";
 
       const s = norm(combinedRaw);
+      const hasFirst = /(?:^|[^\d])999(?!\d)|first[\s_-]*bloom|(?:ord|order|od|set|đặt|dat|ăn|an|menu|combo|\d+)[\s_-]*first\b|\bfirst\b/i.test(s);
 
-      // 1. Set 999 / First Bloom -> FIRST (hỗ trợ viết liền: ord999, set999, od999, 999k, firstbloom, ordfirst, setfirst...)
-      const hasFirst = /(?<!\d)999(?!\d)|first[\s_-]*bloom|(?:ord|order|od|set|đặt|dat|ăn|an|menu|combo|\d+)[\s_-]*first\b|\bfirst\b/i.test(s);
-
-      // 2. Set 1250 / Grace Notes -> NOTES (hỗ trợ viết liền: ord1250, set1250, ordnote, ordnotes, setnotes, gracenotes...)
       const cleanedForNote = s.replace(/\btake[\s_-]*notes?\b/gi, " ");
-      const hasNotes = /(?<!\d)1[.,]?250(?!\d)|grace[\s_-]*notes?|(?:ord|order|od|set|đặt|dat|ăn|an|menu|combo|\d+)[\s_-]*notes?\b|\bnotes\b/i.test(cleanedForNote);
+      const hasNotes = /(?:^|[^\d])1[.,]?250(?!\d)|grace[\s_-]*notes?|(?:ord|order|od|set|đặt|dat|ăn|an|menu|combo|\d+)[\s_-]*notes?\b|\bnotes\b/i.test(cleanedForNote);
 
-      // 3. Món lẻ À la Carte -> ALC (xóa cụm tên set trước khi quét ALC)
       const cleanedForAlc = s
         .replace(/first[\s_-]*bloom/gi, " ")
         .replace(/grace[\s_-]*notes?/gi, " ")
@@ -1243,14 +1536,12 @@
       return parts.join(" + ");
     }
 
-    // --- ĐẾM CHÍNH XÁC SỐ SET FIRST / SET NOTES ĐÃ ĐẶT ---
     function extractSetCountForType(b, setType) {
       const s = norm(`${b.product || ""} ${b.note || ""}`).replace(/\bmột\b/g, "1").replace(/\bhai\b/g, "2").replace(/\bba\b/g, "3");
       const pax = parseInt(b.pax, 10) || 2;
       const defaultByPax = Math.max(1, Math.round(pax / 2));
 
       if (setType === "FIRST") {
-        // Bắt số trước set 999 / first: vd "6 SET 999", "02 set menu 999k", "1 first", "đặt trước 1 set First Bloom"
         const m = s.match(/(?:^|[\s,.;:+(])(\d{1,2})\s*(?:set(?:\s*menu)?[\s_-]*(?:999|first)|first[\s_-]*bloom|first|999)/i);
         if (m) {
           const n = parseInt(m[1], 10);
@@ -1258,7 +1549,6 @@
         }
         return defaultByPax;
       } else {
-        // Bắt số trước set 1250 / notes: vd "3 SET NOTE", "2 set 1250", "1 set notes", "2 grace notes"
         const m = s.match(/(?:^|[\s,.;:+(])(\d{1,2})\s*(?:set(?:\s*menu)?[\s_-]*(?:1[.,]?250|notes?|grace)|grace[\s_-]*notes?|notes?|1[.,]?250)/i);
         if (m) {
           const n = parseInt(m[1], 10);
@@ -1374,14 +1664,20 @@
     }
 
     // --- THỨ TỰ BÀN CHUẨN ---
-    function getSingleTableRank(baseName) {
+    function normalizeTableCode(baseName) {
       const s = String(baseName ?? "").trim().toUpperCase().replace(/\s+/g, "");
+      const m = s.match(/^(B\d+|D\d+|SF\d+)/);
+      return m ? m[1] : s;
+    }
+
+    function getSingleTableRank(baseName) {
+      const s = normalizeTableCode(baseName);
       if (!s) return 9999;
-      const mB = s.match(/^B(\d+)/);
+      const mB = s.match(/^B(\d+)$/);
       if (mB) return parseInt(mB[1], 10);
-      const mD = s.match(/^D(\d+)/);
+      const mD = s.match(/^D(\d+)$/);
       if (mD) return 100 + parseInt(mD[1], 10);
-      const mSF = s.match(/^SF(\d+)/);
+      const mSF = s.match(/^SF(\d+)$/);
       if (mSF) return 200 + parseInt(mSF[1], 10);
       return 500;
     }
@@ -1579,112 +1875,483 @@
       return { rows, padDxa, totalHeightDxa: 360 + rows.reduce((s, r) => s + r.heightDxa, 0) };
     }
 
-    function extractBookingsFromMatrix(matrix, labelInfo = "") {
-      if (!matrix || !matrix.length) return;
+    // --- SƠ ĐỒ BÀN, CẢNH BÁO ĐỎ & VẬT TƯ ---
+    function analyzeOperations(list, tableCounts, decorItems) {
+      const tableMap = new Map();
+      [...WINDOW_TABLES, ...NORMAL_TABLES].forEach(code => tableMap.set(code, []));
 
-      let headerRowIdx = -1;
-      for (let r = 0; r < Math.min(12, matrix.length); r++) {
-        const rowStr = (matrix[r] || []).map(norm).join(" | ");
-        if (rowStr.includes("guest") || rowStr.includes("tên khách") || (rowStr.includes("pax") && rowStr.includes("time"))) {
-          headerRowIdx = r;
-          break;
+      list.forEach(b => {
+        const shift = isEveningShift(b) ? "Tối" : "Trưa";
+        (b.tableEntries || []).forEach(ent => {
+          const code = normalizeTableCode(ent.base);
+          if (!code) return;
+          if (!tableMap.has(code)) tableMap.set(code, []);
+          const turn = ent.explicitTurn || ent.colTurn || "T1";
+          tableMap.get(code).push({
+            booking: b,
+            shift,
+            turn,
+            time: b.time || "",
+            timeMin: timeToMinutes(b.time),
+            guest: formatGuestName(b.guest),
+            pax: b.pax || ""
+          });
+        });
+      });
+
+      const conflicts = [];
+      tableMap.forEach((slots, code) => {
+        const byShift = { "Trưa": [], "Tối": [] };
+        slots.forEach(s => byShift[s.shift].push(s));
+        ["Trưa", "Tối"].forEach(sh => {
+          const arr = byShift[sh];
+          if (arr.length < 2) return;
+          for (let i = 0; i < arr.length; i++) {
+            for (let j = i + 1; j < arr.length; j++) {
+              const a = arr[i], b = arr[j];
+              if (a.turn === b.turn) {
+                conflicts.push({
+                  code,
+                  level: "danger",
+                  msg: `Bàn ${code} (${sh}): Trùng 2 khách cùng ${a.turn} (${a.time || "--"} ${a.guest} & ${b.time || "--"} ${b.guest})`
+                });
+              } else if (a.timeMin < 9999 && b.timeMin < 9999 && Math.abs(a.timeMin - b.timeMin) < 90) {
+                conflicts.push({
+                  code,
+                  level: "warn",
+                  msg: `Bàn ${code} (${sh}): 2 lượt cách nhau chỉ ${Math.abs(a.timeMin - b.timeMin)} phút (${a.time} ${a.guest} → ${b.time} ${b.guest})`
+                });
+              }
+            }
+          }
+        });
+      });
+
+      const SPECIAL_REGEX = /(dị\s*ứng|di\s*ung|đổi\s*tôm|đổi\s*món|không\s*ăn|ko\s*ăn|ăn\s*chay|ghế\s*trẻ\s*em|trẻ\s*em|cầu\s*hôn|anniversary|kỷ\s*niệm|take\s*care|không\s*hành|ít\s*cay|\bkol\b|\bkoc\b)/i;
+      const specialAlerts = [];
+      const unpaidDecors = [];
+
+      list.forEach(b => {
+        const noted = formatNotedCell(b);
+        const guest = formatGuestName(b.guest);
+        const tbl = formatTableCell(b, tableCounts) || "(Chưa xếp bàn)";
+        const isKol = /\b(kol|koc)\b/i.test(b.guest || "");
+        if (isKol || SPECIAL_REGEX.test(noted)) {
+          specialAlerts.push({
+            table: tbl,
+            time: b.time || "--:--",
+            guest,
+            note: noted || (isKol ? "Khách KOL/KOC" : "")
+          });
         }
+        if (isDecorNote(noted) && !isDepositNoted(noted)) {
+          unpaidDecors.push({
+            table: tbl,
+            time: b.time || "--:--",
+            guest,
+            note: extractDecorSummary(noted)
+          });
+        }
+      });
+
+      const supplyRules = [
+        { label: "Tone Be", re: /\bbe\b/i },
+        { label: "Tone Hồng / Gấp nếp", re: /hồng/i },
+        { label: "Tone Đỏ / Noel", re: /đỏ|noel|giáng\s*sinh/i },
+        { label: "Trắng ren", re: /trắng|ren/i },
+        { label: "Tone Xanh", re: /xanh/i },
+        { label: "Gương HPBD", re: /gương/i },
+        { label: "Đèn LED HPBD", re: /\bled\b/i },
+        { label: "Bảng chữ / Bảng to", re: /bảng/i },
+        { label: "Khăn trải bàn / Trải khăn", re: /khăn|trải\s*khăn/i },
+        { label: "Voan / Hoa tươi", re: /voan|voãn|hoa/i },
+        { label: "Ghế trẻ em", re: /ghế\s*trẻ\s*em/i }
+      ];
+      const supplyCounts = supplyRules.map(r => {
+        const cnt = decorItems.filter(d => r.re.test(d.detail)).length;
+        return { label: r.label, count: cnt };
+      }).filter(x => x.count > 0);
+
+      const alcOrders = list
+        .filter(b => detectOrderType(b).includes("ALC"))
+        .map(b => ({
+          table: formatTableCell(b, tableCounts) || "(Chưa xếp)",
+          time: b.time || "--:--",
+          guest: formatGuestName(b.guest),
+          pax: b.pax || "",
+          note: formatNotedCell(b)
+        }));
+
+      return { tableMap, conflicts, specialAlerts, unpaidDecors, supplyCounts, alcOrders };
+    }
+
+    function renderOpsView(list, tableCounts, decorItems) {
+      const ops = analyzeOperations(list, tableCounts, decorItems);
+      const alertCount = ops.conflicts.length + ops.unpaidDecors.length;
+      el.opsAlertBadge.style.display = alertCount > 0 ? "inline-block" : "none";
+      el.opsAlertBadge.textContent = alertCount;
+
+      const { firstSets, notesSets } = countPreorderedSets(list);
+
+      const renderZone = (title, codes) => {
+        const freeCount = codes.filter(c => (ops.tableMap.get(c) || []).length === 0).length;
+        const tiles = codes.map(code => {
+          const slots = ops.tableMap.get(code) || [];
+          const hasConflict = ops.conflicts.some(cf => cf.code === code);
+          let cls = "free", badgeCls = "free", badgeTxt = "Trống";
+          if (hasConflict) { cls = "conflict"; badgeCls = "err"; badgeTxt = "⚠️ Trùng!"; }
+          else if (slots.length === 1) { cls = "one-turn"; badgeCls = "one"; badgeTxt = slots[0].turn; }
+          else if (slots.length >= 2) { cls = "full"; badgeCls = "full"; badgeTxt = `${slots.length} lượt`; }
+
+          const slotsHtml = slots.length ? slots.map(s =>
+            `<div class="tile-slot"><b>${escapeHtml(s.turn)}</b> (${escapeHtml(s.time || "--")}) • ${escapeHtml(s.guest)} (${escapeHtml(s.pax || "?")}p)</div>`
+          ).join("") : `<div class="tile-slot" style="color:#16a34a;">Sẵn sàng nhận khách</div>`;
+
+          return `<div class="table-tile ${cls}">
+            <div class="tile-head"><span>${escapeHtml(code)}</span><span class="tile-badge ${badgeCls}">${escapeHtml(badgeTxt)}</span></div>
+            ${slotsHtml}
+          </div>`;
+        }).join("");
+
+        return `
+          <div class="floor-zone-title">
+            <span>${title}</span>
+            <span style="color:#059669;">Còn trống: ${freeCount}/${codes.length} bàn</span>
+          </div>
+          <div class="floor-grid">${tiles}</div>
+        `;
+      };
+
+      const conflictHtml = ops.conflicts.length ? `
+        <div class="alert-card danger">
+          <h3>🚨 CẢNH BÁO TRÙNG BÀN / SÁT GIỜ (${ops.conflicts.length})</h3>
+          <ul class="alert-list">${ops.conflicts.map(c => `<li>${escapeHtml(c.msg)}</li>`).join("")}</ul>
+        </div>
+      ` : "";
+
+      const unpaidHtml = ops.unpaidDecors.length ? `
+        <div class="alert-card warn">
+          <h3>💸 DECOR CHƯA THẤY CỌC (${ops.unpaidDecors.length} bàn — cần nhắc khách trước ca)</h3>
+          <ul class="alert-list">${ops.unpaidDecors.map(u => `<li><b>${escapeHtml(u.table)}</b> (${escapeHtml(u.time)} - ${escapeHtml(u.guest)}): ${escapeHtml(u.note)}</li>`).join("")}</ul>
+        </div>
+      ` : "";
+
+      const specialHtml = ops.specialAlerts.length ? `
+        <div class="alert-card info">
+          <h3>⚠️ LƯU Ý ĐẶC BIỆT / DỊ ỨNG / KOL (${ops.specialAlerts.length} bàn)</h3>
+          <ul class="alert-list">${ops.specialAlerts.map(a => `<li><b>${escapeHtml(a.table)}</b> (${escapeHtml(a.time)} - ${escapeHtml(a.guest)}): ${escapeHtml(a.note)}</li>`).join("")}</ul>
+        </div>
+      ` : "";
+
+      const suppliesHtml = `
+        <div class="panel">
+          <div class="section-title">3. Chuẩn bị trước ca — Đồ Decor & Món đặt trước</div>
+          <div style="margin-bottom:10px;">
+            <strong style="font-size:12.5px;">🎨 Vật tư Decor cần xuất kho (${decorItems.length} bàn Decor):</strong>
+            <div class="chip-wrap" style="margin-top:6px;">
+              ${ops.supplyCounts.length
+                ? ops.supplyCounts.map(s => `<div class="supply-chip">${escapeHtml(s.label)}: <b>${s.count}</b></div>`).join("")
+                : `<span style="font-size:12.5px; color:var(--muted);">Chưa có bàn Decor nào.</span>`}
+            </div>
+          </div>
+          <div style="border-top:1px dashed var(--border); padding-top:10px;">
+            <strong style="font-size:12.5px;">🍽️ Đặt món trước cho Bếp:</strong>
+            <div class="chip-wrap" style="margin-top:6px; margin-bottom:8px;">
+              <div class="supply-chip">Set First (999): <b>${firstSets} set</b></div>
+              <div class="supply-chip">Set Notes (1250): <b>${notesSets} set</b></div>
+              <div class="supply-chip">Bàn gọi món lẻ (ALC): <b>${ops.alcOrders.length} bàn</b></div>
+            </div>
+            ${ops.alcOrders.length ? `<ul class="alert-list" style="color:#0f172a;">${ops.alcOrders.map(o => `<li><b>${escapeHtml(o.table)}</b> (${escapeHtml(o.time)} - ${escapeHtml(o.guest)}, ${escapeHtml(o.pax)}p): ${escapeHtml(o.note)}</li>`).join("")}</ul>` : ""}
+          </div>
+        </div>
+      `;
+
+      el.opsContent.innerHTML = `
+        ${conflictHtml}
+        ${unpaidHtml}
+        ${specialHtml}
+        <div class="panel">
+          <div class="section-title">Sơ đồ bàn trực quan CTaste (19 bàn)</div>
+          ${renderZone("🪟 Khu Bàn Cửa Kính & Sofa", WINDOW_TABLES)}
+          ${renderZone("🪑 Khu Bàn Thường", NORMAL_TABLES)}
+        </div>
+        ${suppliesHtml}
+      `;
+    }
+
+    // --- TAB 3: LƯU NGÀY & THỐNG KÊ THÁNG ---
+    function syncSaveDayDefaults(filteredList, decorItems) {
+      const totalPax = filteredList.reduce((s, b) => s + (parseInt(b.pax, 10) || 0), 0);
+      const walkinPax = filteredList
+        .filter(b => /^(wi|ih|inhouse|walk[\s-]*in)\b/i.test(norm(b.guest)))
+        .reduce((s, b) => s + (parseInt(b.pax, 10) || 0), 0);
+      const noshowCount = state.allBookings.filter(b => isNoshow(b.status)).length;
+      const { firstSets, notesSets } = countPreorderedSets(filteredList);
+
+      el.saveGroupsInput.value = filteredList.length;
+      el.savePaxInput.value = totalPax;
+      el.saveWalkinInput.value = walkinPax;
+      el.saveNoshowInput.value = noshowCount;
+      el.saveDecorInput.value = decorItems.length;
+      el.saveSetsInput.value = `${firstSets} First / ${notesSets} Notes`;
+    }
+
+    el.btnSaveDayStats.addEventListener("click", async () => {
+      const dateStr = el.saveDateInput.value;
+      if (!dateStr) {
+        alert("Vui lòng chọn ngày muốn lưu!");
+        return;
+      }
+      const monthKey = dateStr.slice(0, 7);
+      const filtered = getFilteredBookings();
+      const { firstSets, notesSets } = countPreorderedSets(filtered);
+
+      const entry = {
+        date: dateStr,
+        groups: parseInt(el.saveGroupsInput.value, 10) || 0,
+        pax: parseInt(el.savePaxInput.value, 10) || 0,
+        walkinPax: parseInt(el.saveWalkinInput.value, 10) || 0,
+        noshow: parseInt(el.saveNoshowInput.value, 10) || 0,
+        decor: parseInt(el.saveDecorInput.value, 10) || 0,
+        firstSets,
+        notesSets,
+        note: el.saveDayNote.value.trim(),
+        rawBookings: state.rawBookings || [],
+        uncheckedIds: state.uncheckedIds || [],
+        savedAt: Date.now()
+      };
+
+      try {
+        const localAll = JSON.parse(localStorage.getItem("ctaste_history_local") || "{}");
+        if (!localAll[monthKey]) localAll[monthKey] = {};
+        localAll[monthKey][dateStr] = entry;
+        localStorage.setItem("ctaste_history_local", JSON.stringify(localAll));
+      } catch {}
+
+      if (state.historyRef) {
+        el.btnSaveDayStats.disabled = true;
+        try {
+          await state.historyRef.child(monthKey).child(dateStr).set(entry);
+          el.saveDayStatus.textContent = `✅ Đã lưu ngày ${dateStr} lên Cloud!`;
+        } catch (err) {
+          alert("Lỗi lưu Firebase: " + err.message);
+        } finally {
+          el.btnSaveDayStats.disabled = false;
+        }
+      } else {
+        el.saveDayStatus.textContent = `✅ Đã lưu ngày ${dateStr} trên máy!`;
       }
 
-      if (headerRowIdx === -1) {
-        alert("Không nhận diện được dòng tiêu đề (Guest name, Time, Pax...). Hãy đảm bảo bạn đã copy/chọn cả dòng tiêu đề!");
+      el.statsMonthInput.value = monthKey;
+      loadMonthHistory();
+      setTimeout(() => { el.saveDayStatus.textContent = ""; }, 4000);
+    });
+
+    el.statsMonthInput.addEventListener("change", loadMonthHistory);
+
+    function loadMonthHistory() {
+      const monthKey = el.statsMonthInput.value || todayStr.slice(0, 7);
+      if (state.historyRef) {
+        state.historyRef.child(monthKey).once("value", (snap) => {
+          state.monthHistory = snap.val() || {};
+          renderMonthStats();
+        });
+      } else {
+        try {
+          const localAll = JSON.parse(localStorage.getItem("ctaste_history_local") || "{}");
+          state.monthHistory = localAll[monthKey] || {};
+        } catch {
+          state.monthHistory = {};
+        }
+        renderMonthStats();
+      }
+    }
+
+    function renderMonthStats() {
+      const entries = Object.values(state.monthHistory || {}).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+      const daysCount = entries.length;
+      const sumGroups = entries.reduce((s, e) => s + (e.groups || 0), 0);
+      const sumPax = entries.reduce((s, e) => s + (e.pax || 0), 0);
+      const sumWalkin = entries.reduce((s, e) => s + (e.walkinPax || 0), 0);
+      const sumNoshow = entries.reduce((s, e) => s + (e.noshow || 0), 0);
+      const sumDecor = entries.reduce((s, e) => s + (e.decor || 0), 0);
+      const sumFirst = entries.reduce((s, e) => s + (e.firstSets || 0), 0);
+      const sumNotes = entries.reduce((s, e) => s + (e.notesSets || 0), 0);
+
+      const avgPax = daysCount ? (sumPax / daysCount).toFixed(1) : "0";
+      const totalBookedGroups = sumGroups + sumNoshow;
+      const cancelRate = totalBookedGroups ? ((sumNoshow / totalBookedGroups) * 100).toFixed(1) : "0";
+
+      el.monthKpiGrid.innerHTML = `
+        <div class="kpi-card"><span>Số ngày đã chốt</span><strong>${daysCount} ngày</strong><small>${sumGroups} đoàn khách đến</small></div>
+        <div class="kpi-card"><span>Tổng khách (Pax)</span><strong>${sumPax} pax</strong><small>TB: ${avgPax} pax / ngày</small></div>
+        <div class="kpi-card"><span>Đặt bàn vs Walk-in</span><strong>${sumPax - sumWalkin} / ${sumWalkin}</strong><small>Booking / Khách vãng lai</small></div>
+        <div class="kpi-card"><span>Huỷ / No-show • Decor</span><strong>${sumNoshow} (${cancelRate}%)</strong><small>${sumDecor} Decor • ${sumFirst}F / ${sumNotes}N</small></div>
+      `;
+
+      if (!entries.length) {
+        el.historyTableBody.innerHTML = `<tr><td colspan="9" style="color:var(--muted); padding:20px;">Tháng này chưa có dữ liệu ngày nào được lưu.</td></tr>`;
         return;
       }
 
-      const rowH1 = matrix[headerRowIdx] || [];
-      const rowH2 = matrix[headerRowIdx + 1] || [];
-      const hasSubHeader = rowH2.some(c => {
-        const s = norm(c);
-        return s === "t1" || s === "t2" || s === "table 1" || s === "table 2" || s === "turn 1" || s === "turn 2";
-      });
+      el.historyTableBody.innerHTML = entries.map(e => `
+        <tr>
+          <td style="font-weight:700;">${escapeHtml(e.date)}</td>
+          <td>${e.groups || 0}</td>
+          <td style="font-weight:700; color:var(--primary);">${e.pax || 0}</td>
+          <td>${e.walkinPax || 0}</td>
+          <td>${e.noshow || 0}</td>
+          <td>${e.decor || 0}</td>
+          <td>${e.firstSets || 0}F / ${e.notesSets || 0}N</td>
+          <td style="text-align:left;">${escapeHtml(e.note || "")}</td>
+          <td>
+            <div style="display:flex; gap:4px; justify-content:center;">
+              ${e.rawBookings && e.rawBookings.length ? `<button type="button" class="btn btn-sm" onclick="reloadHistoryDay('${escapeHtml(e.date)}')">Nạp lại</button>` : ""}
+              <button type="button" class="btn btn-sm btn-danger-soft" onclick="deleteHistoryDay('${escapeHtml(e.date)}')">Xóa</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
 
-      const dataStartIdx = hasSubHeader ? headerRowIdx + 2 : headerRowIdx + 1;
-      const maxCols = Math.max(rowH1.length, rowH2.length);
-
-      const cols = {
-        timeFrame: -1, guest: -1, phone: -1, status: -1,
-        time: -1, pax: -1, t1: -1, t2: -1, product: -1, note: -1
-      };
-
-      for (let c = 0; c < maxCols; c++) {
-        const h1 = norm(rowH1[c]);
-        const h2 = hasSubHeader ? norm(rowH2[c]) : "";
-
-        if (cols.timeFrame === -1 && (h1.includes("time frame") || h1.includes("khung giờ"))) cols.timeFrame = c;
-        else if (cols.guest === -1 && (h1.includes("guest") || h1.includes("tên khách") || h1 === "khách hàng")) cols.guest = c;
-        else if (cols.phone === -1 && (h1.includes("phone") || h1.includes("sđt") || h1 === "sdt" || h1.includes("điện thoại"))) cols.phone = c;
-        else if (cols.status === -1 && (h1.includes("status") || h1.includes("trạng thái"))) cols.status = c;
-        else if (cols.time === -1 && (h1 === "time" || h1 === "giờ" || h2 === "time")) cols.time = c;
-        else if (cols.pax === -1 && (h1.includes("pax") || h1.includes("số khách"))) cols.pax = c;
-        else if (h2 === "t1" || h2 === "turn 1" || h1 === "t1" || (cols.t1 === -1 && h1 === "table" && !hasSubHeader)) cols.t1 = c;
-        else if (h2 === "t2" || h2 === "turn 2" || h1 === "t2") cols.t2 = c;
-        else if (cols.product === -1 && (h1.includes("product") || h1.includes("set"))) cols.product = c;
-        else if (cols.note === -1 && (h1.includes("note") || h1.includes("ghi chú"))) cols.note = c;
-      }
-
-      if (cols.t1 === -1) {
-        for (let c = 0; c < maxCols; c++) {
-          if (norm(rowH1[c]).includes("table")) { cols.t1 = c; break; }
-        }
-      }
-
-      const rawList = [];
-      let lastTimeFrame = "";
-
-      for (let r = dataStartIdx; r < matrix.length; r++) {
-        const row = matrix[r] || [];
-
-        const tfRaw = cols.timeFrame >= 0 ? String(row[cols.timeFrame] ?? "").trim() : "";
-        if (tfRaw) lastTimeFrame = tfRaw;
-
-        const guest = cols.guest >= 0 ? String(row[cols.guest] ?? "").trim() : "";
-        const phone = cols.phone >= 0 ? String(row[cols.phone] ?? "").trim() : "";
-        const status = cols.status >= 0 ? String(row[cols.status] ?? "").trim() : "";
-        const time = cols.time >= 0 ? String(row[cols.time] ?? "").trim() : "";
-        const pax = cols.pax >= 0 ? String(row[cols.pax] ?? "").trim() : "";
-        const t1 = cols.t1 >= 0 ? String(row[cols.t1] ?? "").trim() : "";
-        const t2 = cols.t2 >= 0 ? String(row[cols.t2] ?? "").trim() : "";
-        const product = cols.product >= 0 ? String(row[cols.product] ?? "").trim() : "";
-        const note = cols.note >= 0 ? String(row[cols.note] ?? "").trim() : "";
-
-        const isFooterSummary =
-          (!guest && row.some(c => {
-            const s = norm(c);
-            return s === "total" || s === "tổng" || s === "turn 1" || s.includes("bàn cạnh cửa kính") || s.includes("bàn thường");
-          })) ||
-          norm(phone) === "total" ||
-          norm(status) === "total" ||
-          norm(time) === "total";
-
-        if (isFooterSummary) {
-          break;
-        }
-
-        if (!guest && !phone && !time && !pax && !t1 && !t2 && !note) continue;
-
-        const tableEntries = [];
-        const e1 = parseTableEntry(t1, cols.t2 >= 0 ? "T1" : "");
-        const e2 = parseTableEntry(t2, "T2");
-        if (e1) tableEntries.push(e1);
-        if (e2) tableEntries.push(e2);
-
-        rawList.push({
-          id: r,
-          timeFrame: tfRaw || lastTimeFrame || "Khác",
-          guest, phone, status, time, pax, tableEntries, product, note
-        });
-      }
-
-      state.rawBookings = rawList;
-      state.uncheckedIds = [];
-      state.lastLabelInfo = labelInfo;
+    window.reloadHistoryDay = function (dateStr) {
+      const e = state.monthHistory[dateStr];
+      if (!e || !e.rawBookings) return;
+      state.rawBookings = e.rawBookings.map(b => ({
+        ...b,
+        tableEntries: Array.isArray(b.tableEntries) ? b.tableEntries : []
+      }));
+      state.uncheckedIds = Array.isArray(e.uncheckedIds) ? e.uncheckedIds : [];
+      state.lastLabelInfo = `Lịch sử ${dateStr}`;
       rebuildProcessedBookings();
       schedulePushToFirebase();
+      document.querySelector('.ws-tab[data-ws="print"]').click();
+    };
+
+    window.deleteHistoryDay = async function (dateStr) {
+      if (!confirm(`Bạn chắc chắn muốn xóa thống kê ngày ${dateStr}?`)) return;
+      const monthKey = dateStr.slice(0, 7);
+      try {
+        const localAll = JSON.parse(localStorage.getItem("ctaste_history_local") || "{}");
+        if (localAll[monthKey]) delete localAll[monthKey][dateStr];
+        localStorage.setItem("ctaste_history_local", JSON.stringify(localAll));
+      } catch {}
+      if (state.historyRef) {
+        await state.historyRef.child(monthKey).child(dateStr).remove();
+      }
+      loadMonthHistory();
+    };
+
+    function extractBookingsFromMatrix(matrix, labelInfo = "") {
+      try {
+        if (!matrix || !matrix.length) return;
+
+        let headerRowIdx = -1;
+        for (let r = 0; r < Math.min(12, matrix.length); r++) {
+          const rowStr = (matrix[r] || []).map(norm).join(" | ");
+          if (rowStr.includes("guest") || rowStr.includes("tên khách") || (rowStr.includes("pax") && rowStr.includes("time"))) {
+            headerRowIdx = r;
+            break;
+          }
+        }
+
+        if (headerRowIdx === -1) {
+          alert("Không nhận diện được dòng tiêu đề (Guest name, Time, Pax...). Hãy đảm bảo bạn đã copy/chọn cả dòng tiêu đề!");
+          return;
+        }
+
+        const rowH1 = matrix[headerRowIdx] || [];
+        const rowH2 = matrix[headerRowIdx + 1] || [];
+        const hasSubHeader = rowH2.some(c => {
+          const s = norm(c);
+          return s === "t1" || s === "t2" || s === "table 1" || s === "table 2" || s === "turn 1" || s === "turn 2";
+        });
+
+        const dataStartIdx = hasSubHeader ? headerRowIdx + 2 : headerRowIdx + 1;
+        const maxCols = Math.max(rowH1.length, rowH2.length);
+
+        const cols = {
+          timeFrame: -1, guest: -1, phone: -1, status: -1,
+          time: -1, pax: -1, t1: -1, t2: -1, product: -1, note: -1
+        };
+
+        for (let c = 0; c < maxCols; c++) {
+          const h1 = norm(rowH1[c]);
+          const h2 = hasSubHeader ? norm(rowH2[c]) : "";
+
+          if (cols.timeFrame === -1 && (h1.includes("time frame") || h1.includes("khung giờ"))) cols.timeFrame = c;
+          else if (cols.guest === -1 && (h1.includes("guest") || h1.includes("tên khách") || h1 === "khách hàng")) cols.guest = c;
+          else if (cols.phone === -1 && (h1.includes("phone") || h1.includes("sđt") || h1 === "sdt" || h1.includes("điện thoại"))) cols.phone = c;
+          else if (cols.status === -1 && (h1.includes("status") || h1.includes("trạng thái"))) cols.status = c;
+          else if (cols.time === -1 && (h1 === "time" || h1 === "giờ" || h2 === "time")) cols.time = c;
+          else if (cols.pax === -1 && (h1.includes("pax") || h1.includes("số khách"))) cols.pax = c;
+          else if (h2 === "t1" || h2 === "turn 1" || h1 === "t1" || (cols.t1 === -1 && h1 === "table" && !hasSubHeader)) cols.t1 = c;
+          else if (h2 === "t2" || h2 === "turn 2" || h1 === "t2") cols.t2 = c;
+          else if (cols.product === -1 && (h1.includes("product") || h1.includes("set"))) cols.product = c;
+          else if (cols.note === -1 && (h1.includes("note") || h1.includes("ghi chú"))) cols.note = c;
+        }
+
+        if (cols.t1 === -1) {
+          for (let c = 0; c < maxCols; c++) {
+            if (norm(rowH1[c]).includes("table")) { cols.t1 = c; break; }
+          }
+        }
+
+        const rawList = [];
+        let lastTimeFrame = "";
+
+        for (let r = dataStartIdx; r < matrix.length; r++) {
+          const row = matrix[r] || [];
+
+          const tfRaw = cols.timeFrame >= 0 ? String(row[cols.timeFrame] ?? "").trim() : "";
+          if (tfRaw) lastTimeFrame = tfRaw;
+
+          const guest = cols.guest >= 0 ? String(row[cols.guest] ?? "").trim() : "";
+          const phone = cols.phone >= 0 ? String(row[cols.phone] ?? "").trim() : "";
+          const status = cols.status >= 0 ? String(row[cols.status] ?? "").trim() : "";
+          const time = cols.time >= 0 ? String(row[cols.time] ?? "").trim() : "";
+          const pax = cols.pax >= 0 ? String(row[cols.pax] ?? "").trim() : "";
+          const t1 = cols.t1 >= 0 ? String(row[cols.t1] ?? "").trim() : "";
+          const t2 = cols.t2 >= 0 ? String(row[cols.t2] ?? "").trim() : "";
+          const product = cols.product >= 0 ? String(row[cols.product] ?? "").trim() : "";
+          const note = cols.note >= 0 ? String(row[cols.note] ?? "").trim() : "";
+
+          const isFooterSummary =
+            (!guest && row.some(c => {
+              const s = norm(c);
+              return s === "total" || s === "tổng" || s === "turn 1" || s.includes("bàn cạnh cửa kính") || s.includes("bàn thường");
+            })) ||
+            norm(phone) === "total" ||
+            norm(status) === "total" ||
+            norm(time) === "total";
+
+          if (isFooterSummary) break;
+          if (!guest && !phone && !time && !pax && !t1 && !t2 && !note) continue;
+
+          const tableEntries = [];
+          const e1 = parseTableEntry(t1, cols.t2 >= 0 ? "T1" : "");
+          const e2 = parseTableEntry(t2, "T2");
+          if (e1) tableEntries.push(e1);
+          if (e2) tableEntries.push(e2);
+
+          rawList.push({
+            id: r,
+            timeFrame: tfRaw || lastTimeFrame || "Khác",
+            guest, phone, status, time, pax, tableEntries, product, note
+          });
+        }
+
+        state.rawBookings = rawList;
+        state.uncheckedIds = [];
+        state.lastLabelInfo = labelInfo;
+        rebuildProcessedBookings();
+        schedulePushToFirebase();
+      } catch (err) {
+        console.error(err);
+        el.statusBadge.style.display = "block";
+        el.statusBadge.textContent = "⚠️ Lỗi đọc bảng: " + err.message;
+      }
     }
 
     function rebuildProcessedBookings(overrideTimeFrame) {
@@ -1755,6 +2422,9 @@
       }
 
       el.statusBadge.style.display = state.rawBookings.length ? "block" : "none";
+      el.statusBadge.style.background = "#ecfdf5";
+      el.statusBadge.style.color = "#065f46";
+      el.statusBadge.style.borderColor = "#a7f3d0";
       el.statusBadge.innerHTML = `✅ Đã đọc <b>${processed.length}</b> booking` +
         (mergedCount > 0 ? ` <span style="color:#1d4ed8">(đã tự gộp <b>${mergedCount}</b> dòng trùng bàn)</span>` : "") +
         (state.lastLabelInfo ? ` từ <b>${escapeHtml(state.lastLabelInfo)}</b>` : "");
@@ -2076,7 +2746,7 @@
         ["18-20h", "Hoàng Tường Vy", "0868082007", "Đã đến", "19:00", "2", "", "SF3", "fix SF3"],
         ["18-20h", "Hương Giang", "0393786836", "Đã đến", "19:30", "2", "B2", "", "Decor tone hồng đậm + khăn ăn xanh gấp trái tim, bàn B2, đã cọc 500 (1/12)"],
         ["18-20h", "KOL (Lê Hà My)", "", "Đã đến", "20:00", "2", "SF2", "", "Decor tone đỏ, ord1250 + 1 Panna Cotta"],
-        ["20-22h", "Phạm Thiều Quang", "0909999822", "Đã đến", "20:30", "2", "D9", "", "decor noel hồng, voan xanh lá, cọc 500 3/12"]
+        ["20-22h", "Phạm Thiều Quang", "0909999822", "Đã đến", "20:30", "2", "D9", "", "decor noel hồng, voan xanh lá, chưa cọc"]
       ];
       state.sourceName = "Booking_QuySuQuang";
       extractBookingsFromMatrix(sampleMatrix, "Dữ liệu mẫu");
@@ -2148,128 +2818,136 @@
 
     el.btnPrint.addEventListener("click", () => window.print());
 
-    // --- RENDER PREVIEW ---
+    // --- RENDER PREVIEW + OPS DASHBOARD ---
     function renderPreview() {
-      const list = getFilteredBookings();
-      el.activeGuestCount.textContent = list.length;
-      updateRevenueBanner(list);
+      try {
+        const list = getFilteredBookings();
+        el.activeGuestCount.textContent = list.length;
+        updateRevenueBanner(list);
 
-      const tableCounts = buildTableCounts(list);
-      const decorItems = buildDecorItems(list, tableCounts);
-      const kitchenCfg = getKitchenConfig(list);
-      const pages = paginateAndLayout(list, tableCounts, decorItems, kitchenCfg);
-      const topTitle = el.topTitleInput.value.trim();
+        const tableCounts = buildTableCounts(list);
+        const decorItems = buildDecorItems(list, tableCounts);
+        const kitchenCfg = getKitchenConfig(list);
+        const pages = paginateAndLayout(list, tableCounts, decorItems, kitchenCfg);
+        const topTitle = el.topTitleInput.value.trim();
 
-      let globalIdx = 0;
-      let depositCount = 0;
+        renderOpsView(list, tableCounts, decorItems);
+        syncSaveDayDefaults(list, decorItems);
 
-      const htmlPages = pages.map((pg, pIdx) => {
-        const isFirst = pIdx === 0;
-        const marginMm = (pg.marginDxa / DXA_PER_MM).toFixed(2) + "mm";
-        const padPx = Math.max(2, Math.round(pg.cellPadDxa / 14));
+        let globalIdx = 0;
+        let depositCount = 0;
 
-        const bookingRowsHtml = pg.items.length ? pg.items.map((b, i) => {
-          globalIdx++;
-          const isBold = rowShouldBeBold(b);
-          if (isBold) depositCount++;
-          const ordText = detectOrderType(b);
-          const heightStyle = pg.rowHeights ? `height:${(pg.rowHeights[i] / DXA_PER_MM).toFixed(2)}mm;` : "";
-          const tdPadStyle = `padding:${padPx}px 4px;`;
-          return `<tr class="${isBold ? "deposit-row" : ""}" style="${heightStyle}">
-            <td style="${tdPadStyle}">${globalIdx}</td>
-            <td style="${tdPadStyle}">${escapeHtml(formatGuestName(b.guest))}</td>
-            <td style="${tdPadStyle}">${escapeHtml(b.pax)}</td>
-            <td style="${tdPadStyle}">${escapeHtml(formatPhone(b.phone))}</td>
-            <td style="${tdPadStyle}">${escapeHtml(b.time)}</td>
-            <td style="${tdPadStyle}">${escapeHtml(formatTableCell(b, tableCounts))}</td>
-            <td style="${tdPadStyle}">${escapeHtml(ordText)}</td>
-            <td style="${tdPadStyle}">${escapeHtml(formatNotedCell(b))}</td>
-          </tr>`;
-        }).join("") : `<tr><td colspan="8" style="color:#64748b; padding:24px;">Chưa có dữ liệu booking. Hãy dán bảng từ Google Sheet hoặc bấm "Dữ liệu mẫu".</td></tr>`;
+        const htmlPages = pages.map((pg, pIdx) => {
+          const isFirst = pIdx === 0;
+          const marginMm = (pg.marginDxa / DXA_PER_MM).toFixed(2) + "mm";
+          const padPx = Math.max(2, Math.round(pg.cellPadDxa / 14));
 
-        const colgroupHtml = `<colgroup>${COL_PCTS.map(p => `<col style="width:${(p * 100).toFixed(1)}%;">`).join("")}</colgroup>`;
-        const theadHtml = `<tr>${TABLE_HEADERS.map(h => `<th>${h}</th>`).join("")}</tr>`;
-
-        let decorHtml = "";
-        if (pg.showDecorBox && decorItems.length) {
-          const dRows = decorItems.map(d => `
-            <tr>
-              <td class="d-center d-bold">${escapeHtml(d.table)}</td>
-              <td class="d-center">${escapeHtml(d.pax)}</td>
-              <td class="d-center">${escapeHtml(d.who)}</td>
-              <td class="d-left">${escapeHtml(d.detail)}</td>
-            </tr>
-          `).join("");
-          decorHtml = `
-            <div class="sub-box-wrap">
-              <div class="sub-box-title">TỔNG HỢP BÀN DECOR / SETUP (${decorItems.length} bàn)</div>
-              <table class="mini-table">
-                <colgroup>
-                  <col style="width:${DECOR_COL_PCTS[0] * 100}%;">
-                  <col style="width:${DECOR_COL_PCTS[1] * 100}%;">
-                  <col style="width:${DECOR_COL_PCTS[2] * 100}%;">
-                  <col style="width:${DECOR_COL_PCTS[3] * 100}%;">
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th>BÀN</th>
-                    <th>PAX</th>
-                    <th>GIỜ - KHÁCH</th>
-                    <th>CHI TIẾT DECOR</th>
-                  </tr>
-                </thead>
-                <tbody>${dRows}</tbody>
-              </table>
-            </div>
-          `;
-        }
-
-        let kitchenHtml = "";
-        if (pg.showKitchenBox) {
-          const kPadPx = Math.round(kitchenCfg.padDxa / 14);
-          const kRows = kitchenCfg.rows.map(k => {
-            const hMm = (k.heightDxa / DXA_PER_MM).toFixed(2);
-            return `<tr style="height:${hMm}mm;">
-              <td class="k-label" style="padding:${kPadPx}px 9px;">${escapeHtml(k.label)}</td>
-              <td class="k-val" style="padding:${kPadPx}px 10px;">${escapeHtml(k.value).replace(/\n/g, "<br>")}</td>
+          const bookingRowsHtml = pg.items.length ? pg.items.map((b, i) => {
+            globalIdx++;
+            const isBold = rowShouldBeBold(b);
+            if (isBold) depositCount++;
+            const ordText = detectOrderType(b);
+            const heightStyle = pg.rowHeights ? `height:${(pg.rowHeights[i] / DXA_PER_MM).toFixed(2)}mm;` : "";
+            const tdPadStyle = `padding:${padPx}px 4px;`;
+            return `<tr class="${isBold ? "deposit-row" : ""}" style="${heightStyle}">
+              <td style="${tdPadStyle}">${globalIdx}</td>
+              <td style="${tdPadStyle}">${escapeHtml(formatGuestName(b.guest))}</td>
+              <td style="${tdPadStyle}">${escapeHtml(b.pax)}</td>
+              <td style="${tdPadStyle}">${escapeHtml(formatPhone(b.phone))}</td>
+              <td style="${tdPadStyle}">${escapeHtml(b.time)}</td>
+              <td style="${tdPadStyle}">${escapeHtml(formatTableCell(b, tableCounts))}</td>
+              <td style="${tdPadStyle}">${escapeHtml(ordText)}</td>
+              <td style="${tdPadStyle}">${escapeHtml(formatNotedCell(b))}</td>
             </tr>`;
-          }).join("");
-          kitchenHtml = `
-            <div class="sub-box-wrap">
-              <div class="sub-box-title">THÔNG TIN BÁO BẾP / VẬN HÀNH CA</div>
-              <table class="mini-table kitchen-table">
-                <colgroup>
-                  <col style="width:${KITCHEN_COL_PCTS[0] * 100}%;">
-                  <col style="width:${KITCHEN_COL_PCTS[1] * 100}%;">
-                </colgroup>
-                <tbody>${kRows}</tbody>
+          }).join("") : `<tr><td colspan="8" style="color:#64748b; padding:24px;">Chưa có dữ liệu booking. Hãy dán bảng từ Google Sheet hoặc bấm "Dữ liệu mẫu".</td></tr>`;
+
+          const colgroupHtml = `<colgroup>${COL_PCTS.map(p => `<col style="width:${(p * 100).toFixed(1)}%;">`).join("")}</colgroup>`;
+          const theadHtml = `<tr>${TABLE_HEADERS.map(h => `<th>${h}</th>`).join("")}</tr>`;
+
+          let decorHtml = "";
+          if (pg.showDecorBox && decorItems.length) {
+            const dRows = decorItems.map(d => `
+              <tr>
+                <td class="d-center d-bold">${escapeHtml(d.table)}</td>
+                <td class="d-center">${escapeHtml(d.pax)}</td>
+                <td class="d-center">${escapeHtml(d.who)}</td>
+                <td class="d-left">${escapeHtml(d.detail)}</td>
+              </tr>
+            `).join("");
+            decorHtml = `
+              <div class="sub-box-wrap">
+                <div class="sub-box-title">TỔNG HỢP BÀN DECOR / SETUP (${decorItems.length} bàn)</div>
+                <table class="mini-table">
+                  <colgroup>
+                    <col style="width:${DECOR_COL_PCTS[0] * 100}%;">
+                    <col style="width:${DECOR_COL_PCTS[1] * 100}%;">
+                    <col style="width:${DECOR_COL_PCTS[2] * 100}%;">
+                    <col style="width:${DECOR_COL_PCTS[3] * 100}%;">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>BÀN</th>
+                      <th>PAX</th>
+                      <th>GIỜ - KHÁCH</th>
+                      <th>CHI TIẾT DECOR</th>
+                    </tr>
+                  </thead>
+                  <tbody>${dRows}</tbody>
+                </table>
+              </div>
+            `;
+          }
+
+          let kitchenHtml = "";
+          if (pg.showKitchenBox) {
+            const kPadPx = Math.round(kitchenCfg.padDxa / 14);
+            const kRows = kitchenCfg.rows.map(k => {
+              const hMm = (k.heightDxa / DXA_PER_MM).toFixed(2);
+              return `<tr style="height:${hMm}mm;">
+                <td class="k-label" style="padding:${kPadPx}px 9px;">${escapeHtml(k.label)}</td>
+                <td class="k-val" style="padding:${kPadPx}px 10px;">${escapeHtml(k.value).replace(/\n/g, "<br>")}</td>
+              </tr>`;
+            }).join("");
+            kitchenHtml = `
+              <div class="sub-box-wrap">
+                <div class="sub-box-title">THÔNG TIN BÁO BẾP / VẬN HÀNH CA</div>
+                <table class="mini-table kitchen-table">
+                  <colgroup>
+                    <col style="width:${KITCHEN_COL_PCTS[0] * 100}%;">
+                    <col style="width:${KITCHEN_COL_PCTS[1] * 100}%;">
+                  </colgroup>
+                  <tbody>${kRows}</tbody>
+                </table>
+              </div>
+            `;
+          }
+
+          return `
+            ${pages.length > 1 ? `<div class="page-tag">Trang ${pIdx + 1} / ${pages.length} (${pg.items.length} khách)</div>` : ""}
+            <div class="a4-page" style="padding:${marginMm}; font-size:${pg.fontPt}pt;">
+              ${isFirst && topTitle ? `<div class="doc-top-title">${escapeHtml(topTitle)}</div>` : ""}
+              <table class="ctaste-table ctaste-booking-table">
+                ${colgroupHtml}
+                <thead>${theadHtml}</thead>
+                <tbody>${bookingRowsHtml}</tbody>
               </table>
+              ${decorHtml}
+              ${kitchenHtml}
             </div>
           `;
-        }
+        }).join("");
 
-        return `
-          ${pages.length > 1 ? `<div class="page-tag">Trang ${pIdx + 1} / ${pages.length} (${pg.items.length} khách)</div>` : ""}
-          <div class="a4-page" style="padding:${marginMm}; font-size:${pg.fontPt}pt;">
-            ${isFirst && topTitle ? `<div class="doc-top-title">${escapeHtml(topTitle)}</div>` : ""}
-            <table class="ctaste-table ctaste-booking-table">
-              ${colgroupHtml}
-              <thead>${theadHtml}</thead>
-              <tbody>${bookingRowsHtml}</tbody>
-            </table>
-            ${decorHtml}
-            ${kitchenHtml}
-          </div>
-        `;
-      }).join("");
+        el.previewStage.innerHTML = htmlPages;
 
-      el.previewStage.innerHTML = htmlPages;
-
-      const totalPax = list.reduce((sum, b) => sum + (parseInt(b.pax, 10) || 0), 0);
-      const anyDecorShown = pages.some(p => p.showDecorBox);
-      el.previewMeta.innerHTML = state.allBookings.length
-        ? `Đang xuất <b>${list.length}</b> đoàn • Tổng <b>${totalPax}</b> khách • Đã cọc: <b>${depositCount}</b> • Bàn Decor: <b>${decorItems.length}</b> ${decorItems.length && !anyDecorShown && el.decorSummaryMode.value === "auto" ? "(Ẩn Decor vì hết chỗ)" : ""} • Số trang: <b>${pages.length}</b>`
-        : `Đang chờ dữ liệu...`;
+        const totalPax = list.reduce((sum, b) => sum + (parseInt(b.pax, 10) || 0), 0);
+        const anyDecorShown = pages.some(p => p.showDecorBox);
+        el.previewMeta.innerHTML = state.allBookings.length
+          ? `Đang xuất <b>${list.length}</b> đoàn • Tổng <b>${totalPax}</b> khách • Đã cọc: <b>${depositCount}</b> • Bàn Decor: <b>${decorItems.length}</b> ${decorItems.length && !anyDecorShown && el.decorSummaryMode.value === "auto" ? "(Ẩn Decor vì hết chỗ)" : ""} • Số trang: <b>${pages.length}</b>`
+          : `Đang chờ dữ liệu...`;
+      } catch (err) {
+        console.error("renderPreview error:", err);
+        el.previewStage.innerHTML = `<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:20px;border-radius:10px;max-width:600px;"><b>Lỗi hiển thị:</b> ${escapeHtml(err.message)}</div>`;
+      }
     }
 
     // --- XUẤT FILE WORD (.DOCX) ---
@@ -2569,10 +3247,10 @@
     }
 
     // --- KHỞI TẠO ---
+    initFirebaseSync();
     syncPresetButtons();
     updatePrintMarginRule();
     renderPreview();
-    initFirebaseSync();
   </script>
 </body>
 </html>
