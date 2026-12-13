@@ -766,7 +766,10 @@
       </div>
 
       <div class="panel">
-        <div class="section-title">3. Định dạng & Xử lý dữ liệu</div>
+        <div class="section-title">
+          <span>3. Định dạng & Xử lý dữ liệu</span>
+          <button type="button" class="btn btn-sm" id="btnResetDefaults" title="Bật lại tất cả các tùy chọn chuẩn">🔄 Mặc định chuẩn</button>
+        </div>
 
         <div class="field">
           <label for="topTitleInput">Tiêu đề đầu trang (để trống nếu không cần)</label>
@@ -997,6 +1000,7 @@
     };
     // =========================================================================
 
+    const SETTINGS_VERSION = 2;
     const COL_PCTS = [0.06, 0.145, 0.055, 0.075, 0.075, 0.10, 0.09, 0.40];
     const TABLE_HEADERS = ["STT", "NAME", "PAX", "SĐT", "TIME", "TABLE", "ORDER", "NOTED"];
     const DECOR_COL_PCTS = [0.12, 0.07, 0.18, 0.63];
@@ -1072,6 +1076,7 @@
       kitchenFormWrap: document.getElementById("kitchenFormWrap"),
       kitchenSizeSelect: document.getElementById("kitchenSizeSelect"),
       btnClearKitchen: document.getElementById("btnClearKitchen"),
+      btnResetDefaults: document.getElementById("btnResetDefaults"),
       kOutFood: document.getElementById("kOutFood"),
       kPushFood: document.getElementById("kPushFood"),
       kOutDrink: document.getElementById("kOutDrink"),
@@ -1109,7 +1114,6 @@
     el.saveDateInput.value = todayStr;
     el.statsMonthInput.value = todayStr.slice(0, 7);
 
-    // Hiển thị lỗi ngay trên màn hình nếu có sự cố bất ngờ
     window.addEventListener("error", (ev) => {
       if (el.statusBadge) {
         el.statusBadge.style.display = "block";
@@ -1119,6 +1123,26 @@
         el.statusBadge.textContent = "⚠️ Lỗi: " + (ev.message || "Không xác định");
       }
     });
+
+    function resetFormattingDefaults(pushRemote = true) {
+      el.sortMode.value = "sheet";
+      el.densitySelect.value = "balanced";
+      el.pageSplitSelect.value = "auto";
+      el.fontSizeSelect.value = "10";
+      el.marginSelect.value = "567";
+      el.autoTurnTagCheck.checked = true;
+      el.mergeDupCheck.checked = true;
+      el.shortNameCheck.checked = true;
+      el.shortPhoneCheck.checked = true;
+      el.excludeNoshow.checked = true;
+      el.includeProduct.checked = false;
+      el.boldDepositCheck.checked = true;
+      updatePrintMarginRule();
+      rebuildProcessedBookings();
+      if (pushRemote) schedulePushToFirebase();
+    }
+
+    el.btnResetDefaults.addEventListener("click", () => resetFormattingDefaults(true));
 
     // --- WORKSPACE TABS ---
     el.wsTabs.forEach(btn => {
@@ -1220,6 +1244,7 @@
       el.syncPill.textContent = "🟡 Đang lưu lên Cloud...";
       state.pushTimer = setTimeout(() => {
         const payload = {
+          settingsVersion: SETTINGS_VERSION,
           sourceName: state.sourceName || "Booking_A4_Doc",
           lastLabelInfo: state.lastLabelInfo || "",
           rawBookings: state.rawBookings || [],
@@ -1248,26 +1273,30 @@
 
         const s = data.settings || {};
         if (s.topTitle !== undefined) el.topTitleInput.value = s.topTitle;
-        if (s.sortMode) el.sortMode.value = s.sortMode;
-        if (s.densitySelect) el.densitySelect.value = s.densitySelect;
-        if (s.pageSplitSelect) el.pageSplitSelect.value = s.pageSplitSelect;
         if (s.decorSummaryMode) el.decorSummaryMode.value = s.decorSummaryMode;
         if (s.kitchenBoxMode) el.kitchenBoxMode.value = s.kitchenBoxMode;
         if (s.kitchenSizeSelect) el.kitchenSizeSelect.value = s.kitchenSizeSelect;
-        if (s.autoTurnTagCheck !== undefined) el.autoTurnTagCheck.checked = !!s.autoTurnTagCheck;
-        if (s.mergeDupCheck !== undefined) el.mergeDupCheck.checked = !!s.mergeDupCheck;
-        if (s.shortNameCheck !== undefined) el.shortNameCheck.checked = !!s.shortNameCheck;
-        if (s.shortPhoneCheck !== undefined) el.shortPhoneCheck.checked = !!s.shortPhoneCheck;
-        if (s.excludeNoshow !== undefined) el.excludeNoshow.checked = !!s.excludeNoshow;
-        if (s.includeProduct !== undefined) el.includeProduct.checked = !!s.includeProduct;
-        if (s.boldDepositCheck !== undefined) el.boldDepositCheck.checked = !!s.boldDepositCheck;
-        if (s.fontSizeSelect) el.fontSizeSelect.value = s.fontSizeSelect;
-        if (s.marginSelect) el.marginSelect.value = s.marginSelect;
         if (s.kOutFood !== undefined) el.kOutFood.value = s.kOutFood;
         if (s.kPushFood !== undefined) el.kPushFood.value = s.kPushFood;
         if (s.kOutDrink !== undefined) el.kOutDrink.value = s.kOutDrink;
         if (s.kFirstCount !== undefined) el.kFirstCount.value = s.kFirstCount;
         if (s.kNotesCount !== undefined) el.kNotesCount.value = s.kNotesCount;
+
+        // Chỉ đồng bộ các checkbox định dạng nếu đã nâng lên settingsVersion 2 (tránh dính trạng thái tắt nhầm cũ)
+        if (data.settingsVersion === SETTINGS_VERSION) {
+          if (s.sortMode) el.sortMode.value = s.sortMode;
+          if (s.densitySelect) el.densitySelect.value = s.densitySelect;
+          if (s.pageSplitSelect) el.pageSplitSelect.value = s.pageSplitSelect;
+          if (s.autoTurnTagCheck !== undefined) el.autoTurnTagCheck.checked = !!s.autoTurnTagCheck;
+          if (s.mergeDupCheck !== undefined) el.mergeDupCheck.checked = !!s.mergeDupCheck;
+          if (s.shortNameCheck !== undefined) el.shortNameCheck.checked = !!s.shortNameCheck;
+          if (s.shortPhoneCheck !== undefined) el.shortPhoneCheck.checked = !!s.shortPhoneCheck;
+          if (s.excludeNoshow !== undefined) el.excludeNoshow.checked = !!s.excludeNoshow;
+          if (s.includeProduct !== undefined) el.includeProduct.checked = !!s.includeProduct;
+          if (s.boldDepositCheck !== undefined) el.boldDepositCheck.checked = !!s.boldDepositCheck;
+          if (s.fontSizeSelect) el.fontSizeSelect.value = s.fontSizeSelect;
+          if (s.marginSelect) el.marginSelect.value = s.marginSelect;
+        }
 
         syncPresetButtons();
         updatePrintMarginRule();
@@ -1539,7 +1568,8 @@
     function extractSetCountForType(b, setType) {
       const s = norm(`${b.product || ""} ${b.note || ""}`).replace(/\bmột\b/g, "1").replace(/\bhai\b/g, "2").replace(/\bba\b/g, "3");
       const pax = parseInt(b.pax, 10) || 2;
-      const defaultByPax = Math.max(1, Math.round(pax / 2));
+      // 1-2 pax = 1 set; 3 pax = 1.5 set; 4 pax = 2 set...
+      const defaultByPax = pax <= 2 ? 1 : (pax / 2);
 
       if (setType === "FIRST") {
         const m = s.match(/(?:^|[\s,.;:+(])(\d{1,2})\s*(?:set(?:\s*menu)?[\s_-]*(?:999|first)|first[\s_-]*bloom|first|999)/i);
@@ -1777,7 +1807,8 @@
         .replace(/chua\s*(dat\s*)?coc/g, "")
         .replace(/(không|ko|k)\s*(đặt\s*)?cọc/g, "");
 
-      if (/(đã\s*đặt\s*cọc|đã\s*cọc|đặt\s*cọc|da\s*dat\s*coc|da\s*coc|dat\s*coc|\bcọc\b|\bcoc\b|chuyển\s*khoản|\bck\b|đã\s*tt|đã\s*thanh\s*toán)/i.test(cleaned)) {
+      // Sau khi đã loại bỏ "chưa cọc / không cọc", bất kỳ chữ cọc/coc/ck/đã tt nào (kể cả viết liền "cọc500") đều là đã cọc
+      if (/(đã\s*đặt\s*cọc|đã\s*cọc|đặt\s*cọc|da\s*dat\s*coc|da\s*coc|dat\s*coc|cọc|coc|chuyển\s*khoản|\bck\b|đã\s*tt|đã\s*thanh\s*toán)/i.test(cleaned)) {
         return true;
       }
 
