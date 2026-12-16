@@ -207,10 +207,10 @@
       justify-content: space-between;
     }
 
-    .tabs {
+    .tabs-3 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 5px;
       margin-bottom: 10px;
       background: #f1f5f9;
       padding: 4px;
@@ -219,17 +219,25 @@
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 7px;
+      padding: 6px 4px;
       border-radius: 6px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       color: var(--muted);
+      text-align: center;
     }
     .tab-btn.active {
       background: #fff;
       color: var(--primary);
       box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .auto-sheet-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
     }
 
     .ws-tabs {
@@ -634,11 +642,12 @@
           Web của Quỷ Sứ Quang
           <span class="sync-pill" id="syncPill">Đang kết nối...</span>
         </h1>
-        <p id="subBrandText">Chuyển Sheet Booking → Word A4 Dọc • Sơ đồ bàn • Thống kê khách tháng</p>
+        <p id="subBrandText">Tự động lấy từ Google Sheet theo ngày • In A4 • Sơ đồ bàn • Thống kê tháng</p>
       </div>
     </div>
     <div class="topbar-actions">
       <button type="button" class="btn" id="btnTogglePanel">👁️ Thu gọn công cụ</button>
+      <button type="button" class="btn" id="btnSyncSheetNow" style="display:none;">🔄 Cập nhật từ Sheet</button>
       <button type="button" class="btn" id="btnSample">✨ Dữ liệu mẫu</button>
       <button type="button" class="btn" id="btnPrint" disabled>🖨️ In trực tiếp</button>
       <button type="button" class="btn btn-primary" id="btnDownload" disabled>📥 Tải file Word (.docx)</button>
@@ -674,12 +683,31 @@
     <aside class="sidebar" id="adminSidebar">
       <div class="panel">
         <div class="section-title">1. Lấy dữ liệu từ Sheet</div>
-        <div class="tabs">
-          <button type="button" class="tab-btn active" data-tab="paste">📋 Copy & Dán (Nhanh nhất)</button>
-          <button type="button" class="tab-btn" data-tab="file">📂 Tải file Excel (.xlsx)</button>
+        <div class="tabs-3">
+          <button type="button" class="tab-btn active" data-tab="auto">☁️ Tự động Sheet</button>
+          <button type="button" class="tab-btn" data-tab="paste">📋 Copy & Dán</button>
+          <button type="button" class="tab-btn" data-tab="file">📂 File Excel</button>
         </div>
 
-        <div id="tabPaste">
+        <!-- TAB TỰ ĐỘNG GOOGLE SHEET -->
+        <div id="tabAuto" class="auto-sheet-box">
+          <div class="field">
+            <label for="gsDaySheetSelect">Chọn tab ngày trên Google Sheet</label>
+            <div style="display:flex; gap:6px;">
+              <select id="gsDaySheetSelect" style="flex:1;">
+                <option value="">-- Tự chọn ngày hôm nay --</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="btnFetchSheet">🔄 Tải</button>
+            </div>
+          </div>
+          <label class="checkbox-row" style="margin-top:8px; margin-bottom:2px;">
+            <input type="checkbox" id="autoPollSheetCheck" checked />
+            <span>Tự động kiểm tra Sheet mỗi 45 giây</span>
+          </label>
+          <div id="autoSheetStatus" style="font-size:11.5px; color:var(--muted); margin-top:4px;"></div>
+        </div>
+
+        <div id="tabPaste" style="display:none;">
           <textarea id="pasteInput" class="paste-box" placeholder="Trên Google Sheet: Bôi đen từ dòng tiêu đề (Time Frame, Guest name...) đến hết danh sách → bấm Ctrl+C → click vào đây bấm Ctrl+V"></textarea>
           <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">
             Mẹo: Bôi đen cả 2 dòng tiêu đề (dòng 1 & 2) để tự nhận diện chính xác cột Turn 1 (T1) & Turn 2 (T2).
@@ -773,7 +801,7 @@
 
         <div class="field">
           <label for="topTitleInput">Tiêu đề đầu trang (để trống nếu không cần)</label>
-          <input type="text" id="topTitleInput" placeholder="VD: BOOKING NGÀY 12/12/2026" />
+          <input type="text" id="topTitleInput" placeholder="VD: BOOKING NGÀY 13/12/2026" />
         </div>
 
         <div class="grid-2">
@@ -986,8 +1014,11 @@
 
   <script>
     // =========================================================================
-    // CẤU HÌNH ĐỒNG BỘ FIREBASE (KIỂM TRA ĐÚNG LINK databaseURL CỦA BẠN)
+    // 1. DÁN LINK GOOGLE APPS SCRIPT WEB APP CỦA BẠN VÀO ĐÂY
     // =========================================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwwoxFAFsRBy7HFgihLehJdfrvXuX6m6mFuOdH2Ym6jqn4Ui_qOxGhWQhxndZqirKhCtg/exec";
+
+    // 2. CẤU HÌNH ĐỒNG BỘ FIREBASE
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyAnk_feQvbGqH2FTC63_XfRb22whvn8MmA",
       authDomain: "ctaste-booking.firebaseapp.com",
@@ -1020,6 +1051,9 @@
       historyRef: null,
       applyingRemote: false,
       pushTimer: null,
+      pollTimer: null,
+      currentAutoSheet: "",
+      lastMatrixHash: "",
       workbook: null,
       sourceName: "Booking_A4_Doc",
       rawBookings: [],
@@ -1034,6 +1068,7 @@
       dynamicPrintStyle: document.getElementById("dynamicPrintStyle"),
       syncPill: document.getElementById("syncPill"),
       btnTogglePanel: document.getElementById("btnTogglePanel"),
+      btnSyncSheetNow: document.getElementById("btnSyncSheetNow"),
       revenueBanner: document.getElementById("revenueBanner"),
       mainLayout: document.getElementById("mainLayout"),
       adminSidebar: document.getElementById("adminSidebar"),
@@ -1061,8 +1096,13 @@
       monthKpiGrid: document.getElementById("monthKpiGrid"),
       historyTableBody: document.getElementById("historyTableBody"),
       tabBtns: document.querySelectorAll(".tab-btn"),
+      tabAuto: document.getElementById("tabAuto"),
       tabPaste: document.getElementById("tabPaste"),
       tabFile: document.getElementById("tabFile"),
+      gsDaySheetSelect: document.getElementById("gsDaySheetSelect"),
+      btnFetchSheet: document.getElementById("btnFetchSheet"),
+      autoPollSheetCheck: document.getElementById("autoPollSheetCheck"),
+      autoSheetStatus: document.getElementById("autoSheetStatus"),
       pasteInput: document.getElementById("pasteInput"),
       dropzone: document.getElementById("dropzone"),
       fileInput: document.getElementById("fileInput"),
@@ -1122,6 +1162,89 @@
         el.statusBadge.style.borderColor = "#fecaca";
         el.statusBadge.textContent = "⚠️ Lỗi: " + (ev.message || "Không xác định");
       }
+    });
+
+    // --- TỰ ĐỘNG KÉO DỮ LIỆU TỪ GOOGLE SHEET QUA APPS SCRIPT ---
+    function isAppsScriptConfigured() {
+      return APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith("https://script.google.com/");
+    }
+
+    async function fetchFromGoogleSheet(requestedSheet = "", isSilent = false) {
+      if (!isAppsScriptConfigured()) {
+        el.autoSheetStatus.innerHTML = `<span style="color:#d97706;">Chưa gắn link Apps Script. Xem hướng dẫn để bật tự động cập nhật theo ngày.</span>`;
+        return;
+      }
+
+      if (!isSilent) {
+        el.btnFetchSheet.disabled = true;
+        el.btnSyncSheetNow.disabled = true;
+        el.autoSheetStatus.textContent = "⏳ Đang đọc dữ liệu mới nhất từ Google Sheet...";
+      }
+
+      try {
+        const url = requestedSheet
+          ? `${APPS_SCRIPT_URL}?sheet=${encodeURIComponent(requestedSheet)}`
+          : APPS_SCRIPT_URL;
+
+        const res = await fetch(url, { redirect: "follow" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error(data.error || "Không đọc được Sheet");
+
+        // Cập nhật danh sách tab ngày
+        if (Array.isArray(data.sheets) && data.sheets.length) {
+          el.gsDaySheetSelect.innerHTML = data.sheets.map(name =>
+            `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`
+          ).join("");
+          el.gsDaySheetSelect.value = data.sheetName;
+        }
+
+        const matrix = data.matrix || [];
+        const newHash = JSON.stringify({ sheet: data.sheetName, matrix });
+        const tStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        el.autoSheetStatus.innerHTML = `✅ Đang đồng bộ tab <b>"${escapeHtml(data.sheetName)}"</b> • Cập nhật lúc ${tStr}`;
+
+        // Chỉ cập nhật lại bảng & đẩy lên Firebase nếu dữ liệu trên Google Sheet thật sự thay đổi
+        if (newHash !== state.lastMatrixHash) {
+          const sameSheet = state.currentAutoSheet === data.sheetName;
+          const prevUnchecked = sameSheet ? [...state.uncheckedIds] : [];
+          state.lastMatrixHash = newHash;
+          state.currentAutoSheet = data.sheetName;
+          state.sourceName = `${data.spreadsheetName || "Booking"}_Ngay_${data.sheetName}`;
+          extractBookingsFromMatrix(matrix, `Google Sheet (${data.sheetName})`, prevUnchecked);
+        }
+      } catch (err) {
+        console.error("Google Sheet fetch error:", err);
+        el.autoSheetStatus.innerHTML = `<span style="color:#dc2626;">❌ Lỗi tải từ Sheet: ${escapeHtml(err.message)}</span>`;
+      } finally {
+        el.btnFetchSheet.disabled = false;
+        el.btnSyncSheetNow.disabled = false;
+      }
+    }
+
+    function startAutoSheetPolling() {
+      clearInterval(state.pollTimer);
+      if (!isAppsScriptConfigured()) return;
+      el.btnSyncSheetNow.style.display = "inline-flex";
+
+      state.pollTimer = setInterval(() => {
+        if (document.hidden || !el.autoPollSheetCheck.checked) return;
+        const chosen = el.gsDaySheetSelect.value;
+        fetchFromGoogleSheet(chosen, true);
+      }, 45000);
+    }
+
+    el.btnFetchSheet.addEventListener("click", () => {
+      state.lastMatrixHash = ""; // Ép nạp lại
+      fetchFromGoogleSheet(el.gsDaySheetSelect.value, false);
+    });
+    el.btnSyncSheetNow.addEventListener("click", () => {
+      state.lastMatrixHash = "";
+      fetchFromGoogleSheet(el.gsDaySheetSelect.value, false);
+    });
+    el.gsDaySheetSelect.addEventListener("change", () => {
+      state.lastMatrixHash = "";
+      fetchFromGoogleSheet(el.gsDaySheetSelect.value, false);
     });
 
     function resetFormattingDefaults(pushRemote = true) {
@@ -1190,7 +1313,7 @@
         state.dbRef.on("value", (snapshot) => {
           const data = snapshot.val();
           if (!data) {
-            el.syncPill.textContent = "🟢 Kết nối thành công (Chưa có dữ liệu)";
+            el.syncPill.textContent = "🟢 Kết nối thành công";
             return;
           }
           applyRemoteState(data);
@@ -1282,7 +1405,6 @@
         if (s.kFirstCount !== undefined) el.kFirstCount.value = s.kFirstCount;
         if (s.kNotesCount !== undefined) el.kNotesCount.value = s.kNotesCount;
 
-        // Chỉ đồng bộ các checkbox định dạng nếu đã nâng lên settingsVersion 2 (tránh dính trạng thái tắt nhầm cũ)
         if (data.settingsVersion === SETTINGS_VERSION) {
           if (s.sortMode) el.sortMode.value = s.sortMode;
           if (s.densitySelect) el.densitySelect.value = s.densitySelect;
@@ -1364,6 +1486,7 @@
         el.tabBtns.forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const tab = btn.dataset.tab;
+        el.tabAuto.style.display = tab === "auto" ? "block" : "none";
         el.tabPaste.style.display = tab === "paste" ? "block" : "none";
         el.tabFile.style.display = tab === "file" ? "block" : "none";
       });
@@ -1380,12 +1503,12 @@
         const matrix = htmlTableToMatrix(html);
         el.pasteInput.value = `✅ Đã nhận ${matrix.length} dòng từ bảng Google Sheets!`;
         state.sourceName = "Booking_GoogleSheet";
-        extractBookingsFromMatrix(matrix);
+        extractBookingsFromMatrix(matrix, "Dán thủ công");
       } else if (text && text.trim()) {
         setTimeout(() => {
           const matrix = tsvToMatrix(text);
           state.sourceName = "Booking_GoogleSheet";
-          extractBookingsFromMatrix(matrix);
+          extractBookingsFromMatrix(matrix, "Dán thủ công");
         }, 10);
       }
     });
@@ -1568,7 +1691,6 @@
     function extractSetCountForType(b, setType) {
       const s = norm(`${b.product || ""} ${b.note || ""}`).replace(/\bmột\b/g, "1").replace(/\bhai\b/g, "2").replace(/\bba\b/g, "3");
       const pax = parseInt(b.pax, 10) || 2;
-      // 1-2 pax = 1 set; 3 pax = 1.5 set; 4 pax = 2 set...
       const defaultByPax = pax <= 2 ? 1 : (pax / 2);
 
       if (setType === "FIRST") {
@@ -1807,7 +1929,6 @@
         .replace(/chua\s*(dat\s*)?coc/g, "")
         .replace(/(không|ko|k)\s*(đặt\s*)?cọc/g, "");
 
-      // Sau khi đã loại bỏ "chưa cọc / không cọc", bất kỳ chữ cọc/coc/ck/đã tt nào (kể cả viết liền "cọc500") đều là đã cọc
       if (/(đã\s*đặt\s*cọc|đã\s*cọc|đặt\s*cọc|da\s*dat\s*coc|da\s*coc|dat\s*coc|cọc|coc|chuyển\s*khoản|\bck\b|đã\s*tt|đã\s*thanh\s*toán)/i.test(cleaned)) {
         return true;
       }
@@ -2274,7 +2395,7 @@
       loadMonthHistory();
     };
 
-    function extractBookingsFromMatrix(matrix, labelInfo = "") {
+    function extractBookingsFromMatrix(matrix, labelInfo = "", keepUnchecked = []) {
       try {
         if (!matrix || !matrix.length) return;
 
@@ -2374,7 +2495,7 @@
         }
 
         state.rawBookings = rawList;
-        state.uncheckedIds = [];
+        state.uncheckedIds = Array.isArray(keepUnchecked) ? keepUnchecked : [];
         state.lastLabelInfo = labelInfo;
         rebuildProcessedBookings();
         schedulePushToFirebase();
@@ -2890,7 +3011,7 @@
               <td style="${tdPadStyle}">${escapeHtml(ordText)}</td>
               <td style="${tdPadStyle}">${escapeHtml(formatNotedCell(b))}</td>
             </tr>`;
-          }).join("") : `<tr><td colspan="8" style="color:#64748b; padding:24px;">Chưa có dữ liệu booking. Hãy dán bảng từ Google Sheet hoặc bấm "Dữ liệu mẫu".</td></tr>`;
+          }).join("") : `<tr><td colspan="8" style="color:#64748b; padding:24px;">Chưa có dữ liệu booking. Hãy đợi tải từ Google Sheet, dán bảng hoặc bấm "Dữ liệu mẫu".</td></tr>`;
 
           const colgroupHtml = `<colgroup>${COL_PCTS.map(p => `<col style="width:${(p * 100).toFixed(1)}%;">`).join("")}</colgroup>`;
           const theadHtml = `<tr>${TABLE_HEADERS.map(h => `<th>${h}</th>`).join("")}</tr>`;
@@ -3282,6 +3403,10 @@
     syncPresetButtons();
     updatePrintMarginRule();
     renderPreview();
+    if (isAppsScriptConfigured()) {
+      fetchFromGoogleSheet("", false);
+      startAutoSheetPolling();
+    }
   </script>
 </body>
 </html>
